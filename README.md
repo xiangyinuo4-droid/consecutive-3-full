@@ -18,6 +18,18 @@ $$
 
 所以 $n+1<K^6$，可以取 $N=K^6+1$。标准 abc 猜想没有在此给出 $K$ 的数值，阈值以下可能有例外。[一页中文简述（PDF）](EventualThreeFull-brief-zh.pdf) · [Lean 源码](EventualThreeFull.lean)
 
+## 2026-12-13 更新：外部有效 abc 结果给出的显式上界
+
+OpenAI 发布的 [有效 abc Lean 定理](https://github.com/openai/math/blob/main/lean/OAI/NumberTheory/ABC/Effective/Main.lean#L19-L24) `log_radical_bound` 给出了显式高度阈值。Andrew Sutherland 的 [独立核验记录](https://math.mit.edu/~drew/abc/#effectiveabc) 列出了该定理的表述比对和完整证明导出的内核检查。下面是将这个外部结果应用于本仓库题目的直接推论；它不是本仓库对 abc 的证明，也没有加入现有 Lean 4.19.0 文件的依赖。
+
+设 $n,n+1$ 均为 3-full，$R=\operatorname{rad}(n(n+1))$，则 $R^3\le n(n+1)<(n+1)^2$，从而 $\log R<\tfrac23\log(n+1)$。若 $\log(n+1)\ge H:=\operatorname{heightThreshold}(1/3)$，将外部定理应用于互素三元组 $(1,n,n+1)$ 并取 $\eta=1/3$，得到相反的严格不等式 $\tfrac23\log(n+1)<\log R$。因此每组候选都满足
+
+$
+\log(n+1)< H,\qquad n+1<e^H<3^H.
+$
+
+按外部定理中常数的定义，$H=2^{\,2^{\,3\cdot 2^{9\,600\,000}}}$。这个界是显式的，但远不能用于实际穷举；它也不推出下文的统一常数 $K=32$。**连续 3-full 整数对的存在性仍未解决。**
+
 ## 邻数中指数恰为 1 的素因子
 
 设 $m$ 是 3-full，$t=m\pm1>0$，$H=\max(m,t)$。令 $S(t)$ 为恰好以一次幂整除 $t$ 的素数之积，空积为 1。逐素数比较得 $\operatorname{rad}(t)^2\le tS(t)$ 和 $\operatorname{rad}(m)^3\le m$，故 $r=\operatorname{rad}(mt)$ 满足 $r^6\le H^5 S(t)^3$。对 $1+\min(m,t)=H$ 取 abc 参数 $\varepsilon=1/11$，得到 $H^{11}\le K_{1/11}^{11}r^{12}$。两式给出 $H\le K_{1/11}^{11}S(t)^6$。因此当 $m$ 充分大时，两个邻数各有一个指数恰为 1 的素因子。附件核验的是从上述两个整数不等式到最后一个界的代数步骤。[Lean 算术引理](NeighborEstimate.lean)
