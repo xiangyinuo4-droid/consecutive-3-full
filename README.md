@@ -4,6 +4,20 @@
 
 **12 月 13 日更新**　已排除 $AB\le 10000$ 的全部系数对，对 $n$ 没有设置搜索上限。结合下文的显式估计，任何候选都必须满足 $10000<AB\le D<T^{1/191999}$。[两页中文说明](EffectiveThreeFull-zh.pdf) · [整数推导](EffectiveThreeFull.lean) · [计算脚本](verify-3full-10000.gp)
 
+## Erdős 366 主问题的有效有限性
+
+**对充分大的正整数 $n$，不可能同时有 $n$ 为 2-full 且 $n+1$ 为 3-full。** 这里 $k$-full 表示每个出现的素因子指数至少为 $k$。以下推论直接引用 OpenAI 的显式 abc 估计，阈值以下是否存在一组解仍待解决。[主问题](https://lefttosolve.com/p/Erdos366.erdos_366)
+
+设 $c=n+1$，$R=\operatorname{rad}(nc)$。若两项满足上述条件，由 $\gcd(n,c)=1$ 得
+
+$$
+R^6=\operatorname{rad}(n)^6\operatorname{rad}(c)^6\le n^3c^2<c^5.
+$$
+
+故 $\log R<\frac56\log c$。对互素三元组 $(1,n,c)$ 使用外部定理 log_radical_bound，取 $\eta=1/6$。令 $W=2^{384000}$、$L=2^{W^{50}}$、$H=2^{L^3}$。当 $\log c\ge H$ 时，该定理给出 $\frac56\log c<\log R$，矛盾。因此每个解都满足 $n+1<e^H<3^H$，可取整数阈值 $N=3^H$。这个界远超实际穷举范围。[定理源码](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/Effective/Main.lean#L22-L29) · [阈值定义](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/Effective/Statement.lean#L27-L49)
+
+以上是主问题的书面推导。下文的 Lean 文件与系数积计算针对双 3-full 变体及相关算术引理。
+
 ## 题目与定义
 
 正整数 $m$ 称为 **3-full**，是指对每个素数 $p\mid m$，都有 $p^3\mid m$。例如 $432=2^4\cdot3^3$ 满足条件，$72=2^3\cdot3^2$ 中的指数 2 使它不满足条件。1 按空素因数分解满足条件。
