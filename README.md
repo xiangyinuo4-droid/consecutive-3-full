@@ -1,8 +1,16 @@
-# 连续 3-full 整数与 abc 猜想
+# Erdős 364、366 与连续 3-full 整数的有限性
 
-**假设 abc 猜想成立，则存在正整数 $N$，使对每个 $n\ge N$，$n$ 与 $n+1$ 至少有一项不是 3-full。** 本仓库给出这一已知条件性结论的 Lean 4 形式化，以及一次针对小系数的无条件 Thue 方程计算。所有正整数中是否存在一组连续 3-full 数，仍是开放问题。
+**对充分大的正整数 $n$，以下三种情形都不可能出现。** 这里 $k$-full 指每个素因子的指数都至少为 $k$。
 
-**12 月 13 日更新**　已排除 $AB\le 10000$ 的全部系数对，对 $n$ 没有设置搜索上限。结合下文的显式估计，任何候选都必须满足 $10000<AB\le D<T^{1/191999}$。[两页中文说明](EffectiveThreeFull-zh.pdf) · [整数推导](EffectiveThreeFull.lean) · [计算脚本](verify-3full-10000.gp)
+- **Erdős 364**　$n,n+1,n+2$ 均为 2-full。
+- **Erdős 366**　$n$ 为 2-full 且 $n+1$ 为 3-full。
+- **366 的双 3-full 变体**　$n$ 和 $n+1$ 均为 3-full。
+
+数学推导引用下文的外部有效 abc 定理。本仓库的 Lean 证明以标准实数指数版 `StandardABC` 为前提，并证明它与原整数幂版 `ABC` 等价。三个结论都允许阈值以下存在例外。
+
+[单文件复核版](ABCReview.lean) 汇集定义、等价证明、三个有限性定理与公理检查。使用 Lean 和 Mathlib 4.19.0，在完成下文的工程初始化后运行 `lake env lean -DwarningAsError=true ABCReview.lean`。原证明中 $K=0$ 分支的修订可在 [bound_from_abc_estimate](EventualThreeFull.lean#L75-L83) 查看。
+
+**双 3-full 变体的计算范围**　已排除 $AB\le 10000$ 的全部系数对，对 $n$ 没有设置搜索上限。结合下文的显式估计，任何候选都必须满足 $10000<AB\le D<T^{1/191999}$。[两页中文说明](EffectiveThreeFull-zh.pdf) · [整数推导](EffectiveThreeFull.lean) · [计算脚本](verify-3full-10000.gp)
 
 ## 沈教授审阅后的修订
 
