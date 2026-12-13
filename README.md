@@ -4,6 +4,43 @@
 
 **12 月 13 日更新**　已排除 $AB\le 10000$ 的全部系数对，对 $n$ 没有设置搜索上限。结合下文的显式估计，任何候选都必须满足 $10000<AB\le D<T^{1/191999}$。[两页中文说明](EffectiveThreeFull-zh.pdf) · [整数推导](EffectiveThreeFull.lean) · [计算脚本](verify-3full-10000.gp)
 
+## 沈教授审阅后的修订
+
+[等价证明](ABCEquivalence.lean) · [素因数列表与根基](ABCFactors.lean) · [三个问题的统一推导](ThreeProblems.lean)
+
+### 两种 abc 陈述为什么等价
+
+取互素正整数 $a+b=c$，记 $R=\operatorname{rad}(abc)\ge1$。标准版对每个实数 $\varepsilon>0$ 给出统一实常数 $C>0$，使 $c\le C R^{1+\varepsilon}$。原程序的 ABC 对每个正整数 $k$ 给出统一自然数 $K$，使 $c^k\le K^k R^{k+1}$。
+
+- 从标准版出发，取 $\varepsilon=1/k$，将 $C$ 向上取整，再将不等式两侧取 $k$ 次幂。
+- 反过来，对给定的 $\varepsilon>0$，先取 $k$ 使 $1/k<\varepsilon$。取正的 $k$ 次方根后，由 $R\ge1$ 得 $c\le K R^{1+1/k}\le (K+1)R^{1+\varepsilon}$。其中 $K+1$ 保证实常数严格为正。
+
+这里用到了所有正整数 $k$。单独取 $k=4$ 只给出一个特例。Lean 中 abc_iff_standard 连接原始 ABC 与 StandardABC，abc_iff_integer 处理因数列表与 Mathlib 素因子集合的对应。full_iff 验证 $k$-full 定义等价于每个素因子 $p$ 满足 $p^k\mid n$。
+
+### 三个结论的范围
+
+| Lean 定理 | 充分大时排除的情形 |
+|---|---|
+| erdos366 | $n$ 为 2-full，$n+1$ 为 3-full |
+| erdos366_weaker | $n,n+1$ 同为 3-full |
+| erdos364 | $n,n+1,n+2$ 同为 2-full |
+
+第 366 题用 $c=n+1$、$R=\operatorname{rad}(nc)$ 得 $R^6<c^5$。取 $k=11$，有 $c^{11}\le K^{11}R^{12}\le K^{11}c^{10}$。双 3-full 直接蕴含混合条件。第 364 题取 $m=n(n+2)$，两端相乘仍为 2-full，中项平方 $m+1=(n+1)^2$ 为 4-full，故适用第 366 题。
+
+这三个 Lean 定理以 StandardABC 为参数。数学上可引用下文所列的外部 abc 结果得到有限性。仓库没有把上游整套证明编入本地工程，也未排除阈值以下的全部解。
+
+### 复核环境
+
+在 VS Code 中打开仓库根目录，使用与 lean-toolchain 一致的 Lean 4.19.0 及 Mathlib v4.19.0。首次运行以下命令。
+
+~~~sh
+lake update
+lake exe cache get
+lake build
+~~~
+
+在 EventualThreeFull.lean 的零分支中先明确写出中间结论 hle，再使用正性导出矛盾，避免依赖不同版本对嵌套证明的类型推断。
+
 ## Erdős 366 主问题的有效有限性
 
 **对充分大的正整数 $n$，不可能同时有 $n$ 为 2-full 且 $n+1$ 为 3-full。** 这里 $k$-full 表示每个出现的素因子指数至少为 $k$。以下推论直接引用 OpenAI 的显式 abc 估计，阈值以下是否存在一组解仍待解决。[主问题](https://lefttosolve.com/p/Erdos366.erdos_366)
@@ -16,7 +53,7 @@ $$
 
 故 $\log R<\frac56\log c$。对互素三元组 $(1,n,c)$ 使用外部定理 log_radical_bound，取 $\eta=1/6$。令 $W=2^{384000}$、$L=2^{W^{50}}$、$H=2^{L^3}$。当 $\log c\ge H$ 时，该定理给出 $\frac56\log c<\log R$，矛盾。因此每个解都满足 $n+1<e^H<3^H$，可取整数阈值 $N=3^H$。这个界远超实际穷举范围。[定理源码](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/Effective/Main.lean#L22-L29) · [阈值定义](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/Effective/Statement.lean#L27-L49)
 
-以上是主问题的书面推导。下文的 Lean 文件与系数积计算针对双 3-full 变体及相关算术引理。
+以上是主问题的书面推导。系数积计算针对双 3-full 变体。
 
 ## 题目与定义
 
@@ -80,7 +117,7 @@ $$
 
 ## 复核命令
 
-Lean 4.19.0 只需标准库，PARI/GP 使用 2.17.2。在仓库根目录运行：
+以下三个独立文件使用 Lean 4.19.0 标准库，PARI/GP 使用 2.17.2。在仓库根目录运行：
 
 ```sh
 lean EventualThreeFull.lean

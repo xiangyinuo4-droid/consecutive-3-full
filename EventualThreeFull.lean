@@ -75,7 +75,10 @@ theorem bound_from_abc_estimate {n r K : Nat}
   have hK : 0 < K := by
     cases K with
     | zero =>
-      exact False.elim (Nat.not_le_of_lt (Nat.pow_pos (Nat.zero_lt_succ n)) (by simpa using habc))
+      have hle : (n + 1)^4 ≤ 0 := by
+        rw [Nat.zero_pow (by decide), Nat.zero_mul] at habc
+        exact habc
+      exact False.elim (Nat.not_le_of_lt (Nat.pow_pos (Nat.zero_lt_succ n)) hle)
     | succ k => exact Nat.zero_lt_succ k
   have hp : 0 < K ^ 12 := Nat.pow_pos hK
   have h :
