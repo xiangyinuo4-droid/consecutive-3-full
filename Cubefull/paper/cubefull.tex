@@ -45,9 +45,10 @@ for details.}
 \subjclass[2020]{Primary 11D41, Secondary 11G50, 11Y50}
 \keywords{Cubefull integers, consecutive integers, spectral height, computer-assisted proof}
 \begin{abstract}
-No two consecutive positive integers are $3$-full. Equivalently, for each
-$n\ge1$ some prime occurs in $n(n+1)$ to order one or two. The proof uses
-the spectral height inequality and local estimates from two OpenAI preprints.
+Assuming the spectral height inequality and the local results specified
+in Section~\ref{sec:input} from two OpenAI preprints, we show that no two
+consecutive positive integers are $3$-full. Equivalently, for each
+$n\ge1$ some prime occurs in $n(n+1)$ to order one or two.
 A degree-twelve rational map
 produces simple and triple branches over each of zero and infinity.
 The simple branches yield a combined coefficient of $1/10$, while the mean
@@ -69,12 +70,10 @@ existence question for $k=3$, recorded as the weaker variant of Erd\H os
 Problem~366 in \cite{FC}. The mixed problem, in which only $p^2\mid n$ is
 required at each $p\mid n$, is outside the scope of this paper.
 
-Throughout this paper we take as given the spectral height inequality
-of \cite[Theorem 3.3, (3.8)]{S} and the first-order and local comparison
-results of \cite{B} specified in Section~\ref{sec:input}.
-
 \begin{theorem}\label{thm:main}
-No two consecutive positive integers are $3$-full.
+Assume the spectral height inequality of \cite[Theorem 3.3, (3.8)]{S}
+and the first-order and local results of \cite{B} specified in
+Section~\ref{sec:input}. Then no two consecutive positive integers are $3$-full.
 Equivalently, for every positive integer $n$ there exists a prime $p$ such that
 \[
                  v_p(n(n+1))\in\{1,2\}.
@@ -166,7 +165,11 @@ for $\omega^3=(-1)^j$. Their primitive rows and heights are
  1 &(2,-1),(1,1),(1,-2)&\frac12\log2+\frac14\log3.
 \end{array}
 \]
-Complete a row $\alpha$ to an integral unimodular basis $\alpha,\beta$.
+Within each row of the table the order is $\omega=(-1)^j\zeta^k$,
+$k=0,1,2$. Complete the displayed vector $\alpha$ by $\beta=(1,0)$
+for $k=0$ and $\beta=(0,1)$ otherwise. The determinant is $\pm1$.
+For $\alpha=(a,b)$ the form $a^2+ab+b^2$ is $1$ for $j=0$ and $3$
+for $j=1$, giving the two heights for the Gram matrix $G$.
 In the chart $P_U=[\alpha+s\beta]$, the contact, when positive, is
 \begin{equation}\label{eq:contact}
  v(s)=v(U-\omega)+v(\zeta-\zeta^2)-e_v(U)-e_v(\omega).
@@ -209,9 +212,19 @@ improving to $0$ as a lower bound when $q$ is a unit, and
 $\Dl 4\equiv0$ at every prime, including $2$.
 
 \subsection{Weights and normalization}
-At each place use a single integral flag basis and a nonnegative weight
-$w_v=w\log p$ independent of frequency. These choices may depend on the
-point as well as the place. For $c\ge0$ and $d\le c$ define
+For a fixed mark and place, an \emph{integral chart} throughout this paper
+means
+\[
+ L(U)=\lambda(\alpha+s\beta),\qquad
+ \binom{\alpha}{\beta}\in\mathrm{GL}_2(\Z),\quad v(s)\ge0,\quad\lambda\ne0 .
+\]
+The inverse matrix is integral, so $\alpha+s\beta$ is locally primitive
+and $v(\lambda)=e_v(U)$. In one trial the ordered basis and the weight
+$w_v=w\log p$, $w\ge0$, are fixed across all frequencies, as in
+\cite[\S2.1]{S}. At zero weight we can exchange the two standard rows
+to put a unit of the primitive representative in the denominator.
+At positive weight we use the six bases of Section~2.
+For $c\ge0$ and $d\le c$ define
 \begin{equation}\label{eq:g}
  \gain(S,c,d,w)=\frac23\left(
     \int_1^4\min\{wz,d,2c-wz\}\,\frac{dz}{z^2}-Sw\right).
@@ -228,7 +241,7 @@ the following estimate. For a fixed nonrational point
 $P_U$ take a finitely supported family of lower bounds $g_v$. In an integral
 chart with $v(s)\ge c$ and $v(\partial s)\ge d$, one may take
 $g_v=\gain(S,c,d,w)$ for one of the displayed flags of height $S$.
-At weight zero any integral chart can be used with $c=0$, $d\le0$.
+At weight zero we can use $c=0$ and any $d\le0$ satisfying the same bounds in such a chart.
 At $3$ and weight zero, if $v(\partial s)\ge-\ell$ with $\ell\ge0$,
 one may instead take $g_v=J(\ell)$. If zero is used elsewhere, the
 zero lower bound must hold at those places. Then
@@ -252,11 +265,9 @@ Write $D_v^0$ for the integrated pivot sum of \cite[(2.2)]{S}.
 By \cite[(4.2), (4.9)]{B}, testing each frequency in isolation gives
 $D_v^0-w_vS\ge Rg_v\log p$ for \eqref{eq:g}. Additional restrictions
 on a common column can only increase the lower bound. For \eqref{eq:joint}
-use \cite[Lemmas 4.2(ii) and 5.2]{B}. Frequencies $u$ and $3u$ are paired
-for $1\le u<4/3$. The combined lower bound with relative weights $1,1/3$
-is $\min\{0,(2-4\ell)/3\}$. The lower frequencies have mass $1/4$
-and the unpaired frequencies have mass $5/12$ with bound $-\ell$.
-Dividing by $R$ gives \eqref{eq:joint}.
+we use \cite[Lemmas 4.2(ii) and 5.2]{B} at $p=3$. Section~\ref{sec:paired}
+below derives this specialization by keeping the two upper readings
+separate until after applying the kernel conditions.
 
 In \cite[(3.8)]{S} the local term is $D_v^0-C_p^0/2$. The scalar contacts
 sum to $\log2+(\log3)/3$, since the only powers $p^j$ strictly between
@@ -273,6 +284,157 @@ $h(P_U)$ on the right and $g_v$ on the left. Moving the common-factor
 correction to the left gives \eqref{eq:point}. This uses the single-point
 estimate before any averaging specific to the covers of \cite{B}.
 \end{proof}
+
+\subsection{The paired estimate at three}\label{sec:paired}
+We give the zero-weight calculation of \cite[Lemma 4.2(ii), pp.~19--20]{B}
+in detail. This identifies the extra term in the second upper reading
+and explains the size of the improvement over a truncated estimate.
+Normalize $v(3)=1$, put $v(0)=+\infty$ and fix an integral chart $s$.
+Write
+\[
+ D=\partial s,\qquad r=\max\{0,-v(D)\},\qquad 0\le r\le\ell ,
+\]
+taking $r=0$ when $D=0$. Here $r$ is the actual loss in this chart.
+It is distinct from $v(x)$ in \eqref{eq:far}.
+
+\medskip
+\noindent\textbf{The four readings.}
+In the integral domain $\Ainf$ write $q_*=\theta(q)$ for evaluation
+in $\OO_{\C_3}$, and let $\varphi$ denote Frobenius. Put
+\[
+ \pi=\langle3\rangle,\qquad \xi=3-\pi,\qquad
+ b=\varphi(\xi)=b_0+\xi,\qquad b_0=\pi-\pi^3,\qquad
+ a=\langle s\rangle-\langle s\rangle^3.
+\]
+The letters $a,b$ are local to this calculation.
+We use $\ker\theta=\xi\Ainf$, $v(b_*)=v(3-3^3)=1$ and
+$\varphi(\langle t\rangle)=\langle t\rangle^3$ for integral $t$.
+If $z\in\Ainf$, then $z-\langle z_*\rangle\in\xi\Ainf$.
+Applying $\theta\varphi$ gives
+\begin{equation}\label{eq:frob}
+ v((\varphi z)_*)\ge\min\{1,3v(z_*)\}.
+\end{equation}
+
+At a lower frequency $u$, write the two integral inputs as $y_1,z$.
+The first reading is $y_{1,*}+s z_*$ and has pivot zero.
+Its kernel is $y_1=-\langle s\rangle z+\xi y$.
+Since $\widetilde s=\langle s\rangle+\xi D$ modulo $\xi^2$,
+the second reading is $y_*+D z_*$. Its pivot is $-r$, as $y,z$
+vary independently. On the common lower kernel,
+\begin{equation}\label{eq:ker}
+ y_*+D z_*=0,\qquad v(z_*)\ge r,\qquad
+ v((\varphi z)_*)\ge e:=\min\{1,3r\}.
+\end{equation}
+Indeed, if $r>0$ then $v(D)=-r$ and $y_*$ is integral.
+For $r=0$ integrality of $z_*$ suffices. Now apply \eqref{eq:frob}.
+
+Transport the upper slot at $3u$ by $\varphi$ as in
+\cite[p.~20]{B}. The algebraic lift of $s$ in this chart is again
+$\widetilde s$. Substitution of $y_1$ gives the output
+\[
+ \varphi(y_1)+\widetilde s\,\varphi z
+   \equiv A+\xi D(\varphi z)_* \pmod{\xi^2},
+ \qquad A=b\,\varphi y+a\,\varphi z\in\Ainf .
+\]
+The first upper reading $A_*$ has valuation at least $e$.
+On its kernel write $A=\xi q$ in $\Ainf$. The second upper reading is
+\begin{equation}\label{eq:second}
+                     q_*+D(\varphi z)_* .
+\end{equation}
+In particular the bound $\min\{0,e-r\}$ follows from integrality of $q_*$.
+For $0\le r\le1/3$ this gives upper pivot bounds $3r,0$, respectively.
+With relative upper weight $1/3$ the pair contributes at least
+$-r+3r/3=0$.
+
+\medskip
+\noindent\textbf{Retaining a factor after division.}
+Suppose $r>1/3$. Then $D\ne0$ and $v(1/D)=r$.
+By \eqref{eq:ker}, $z+\langle1/D\rangle y$ has evaluation zero.
+For some $w\in\Ainf$ we therefore have
+\[
+ z=-\langle1/D\rangle y+\xi w,\qquad
+ \varphi z=-hY+bZ,\qquad
+ h=\varphi(\langle1/D\rangle),\quad Y=\varphi y,\quad Z=\varphi w.
+\]
+Here $v(h_*)=3r>1$ and $\pi\mid h$. The divisibility uses the bracket
+description of $h$. Dividing its compatible system of roots by the
+one for $\pi$ gives integral entries of valuations $(3r-1)/3^j$ at
+level $j\ge0$. This argument would not follow from the valuation
+of the evaluation of an arbitrary element of $\Ainf$.
+
+Put $L=Y+aZ$. On the kernel of the first upper reading,
+\[
+             A=bL-ahY=\xi q,\qquad b_*L_*=a_*h_*Y_* .
+\]
+Since $v(b_*)=1$, the second equality gives $v(L_*)\ge3r-1$.
+To control the remaining term write
+\[
+              E=b_0L-ahY=\xi(q-L).
+\]
+Both $b_0$ and $h$ are divisible by $\pi$. Write $E=\pi E'$.
+Then $0=E_*=3E'_*$. Hence $E'_* = 0$, so $E'=\xi j$ for some
+$j\in\Ainf$. Cancelling the nonzero element $\xi$ in $\Ainf$
+\emph{before} reduction modulo $\xi^2$ gives
+\[
+                  q-L=\pi j,\qquad v((q-L)_*)\ge1 .
+\]
+The three terms $(q-L)_*$, $L_*$ and $D(\varphi z)_*$ in
+\eqref{eq:second} thus have lower bounds $1$, $3r-1$ and $1-r$.
+The two upper pivot bounds are consequently $1$ and
+$\min\{3r-1,1-r\}$. The combined bound is
+\[
+ -r+\frac{1+\min\{3r-1,1-r\}}3
+       =\min\{0,(2-4r)/3\}=:P(r).
+\]
+The right side also equals zero throughout the small-loss case above.
+Since $P$ is nonincreasing, $P(r)\ge P(\ell)$.
+
+\medskip
+\noindent\textbf{Normalization and the missing term.}
+With measure $du/u^2$, the lower interval $[1,4/3)$ has mass $1/4$.
+Its image $[3,4)$ has mass $1/12$ because $d(3u)/(3u)^2=du/(3u^2)$.
+The remaining interval $[4/3,3)$ has mass $5/12$ and bound $-r$.
+Thus the normalized lower bound is
+\[
+ \frac{\tfrac14 P(r)-\tfrac5{12}r}{3/2}=J(r)\ge J(\ell),
+\]
+as in \cite[Lemma 5.2]{B}. More generally, any uniform lower bounds
+$\alpha,\beta$ on the two successive upper readings give the trial value
+\begin{equation}\label{eq:trial}
+ T(r;\alpha,\beta)=
+ \frac{\tfrac14\bigl(-r+(\alpha+\beta)/3\bigr)-\tfrac5{12}r}{3/2}.
+\end{equation}
+
+Compare at the \emph{same} actual loss $r$ with the truncated bound
+$J_{\rm tr}(r)=T(r;e,\min\{0,e-r\})$.
+The second bounds agree for $r\le1/3$ and for $r\ge1$.
+In between, the truncated second bound is zero. Subtraction gives
+\begin{equation}\label{eq:gain36}
+ J(r)-J_{\rm tr}(r)
+   =\frac{\max\{0,\min\{3r-1,1-r\}\}}{18}\le\frac1{36}.
+\end{equation}
+The two affine terms meet at $r=1/2$, the unique point of equality.
+There the first upper bound is $1$ and the second rises from $0$ to
+$1/2$. The pair bound rises from $-1/2+1/3=-1/6$ to zero. Explicitly,
+\[
+ J_{\rm tr}(1/2)=\frac{-1/24-5/24}{3/2}=-\frac16,\qquad
+ J(1/2)=\frac{0-5/24}{3/2}=-\frac5{36}.
+\]
+The difference is $(1/2)(1/3)(1/4)/(3/2)=1/36$.
+This compares two certified lower bounds. It provides no uniform
+bonus to the spectral sum. Section~\ref{sec:three} uses the arguments
+$\ell=1,7/6$, giving $J(1)=-7/18$ and $J(7/6)=-17/36$.
+At these arguments the two formulas coincide.
+
+\begin{remark}
+The value $r=1/2$ occurs in a simple chart. Take $U=3$, $x=27$ and
+$\rho=1+2\zeta$, so $\rho^2=-3$ and
+$s=(\zeta-3\zeta^2)/(1-3)=-\rho-1/2$.
+By \cite[Lemma 4.1]{B}, $2\Dl\rho\equiv1/3$, whence
+$v(\partial\rho)=1/2-1=-1/2$. As $\partial s\equiv-\partial\rho$,
+we get $r=1/2$. The coarser choice $\ell=5/2$ in \eqref{eq:far} for
+$v(x)=3$ is also valid. This example only illustrates the local chart.
+\end{remark}
 
 \subsection{Two changes of coordinate}
 For $p\ne3$, suppose $X=(-1)^j x$ is a unit and $c=v(X-1)>0$.
@@ -296,17 +458,28 @@ The unit factor retains the logarithmic bound. This proves
 $\partial U$ is integral and a unit denominator gives an integral chart
 with $g_v=0$ at zero weight.
 
-At $3$, suppose $v(x)=t>0$ and $\partial x$ is integral. Then
-$e_v(U)=0$ and $3U^2\partial U\equiv\partial x$ implies
-$v(\partial U)\ge-1-2t/3$. Use the chart $s=(\zeta-\zeta^2U)/(1-U)$.
-The denominator is a unit. The polynomial for $\zeta$ gives
+At $3$ there are two separate steps. First, $v(x)=t>0$ implies
+$v(U)=t/3>0$. With the identity basis we have
+\[
+  \lambda=1-U,\qquad s=\frac{\zeta-\zeta^2U}{1-U}.
+\]
+Thus $\lambda$ is a unit, $s$ is integral and $e_v(U)=0$.
+Section~\ref{sec:paired} applies at the actual loss $r$ of $s$.
+This construction requires no estimate for $\partial x$.
+
+Second, assume in addition that $\partial x$ is integral. Then
+$3U^2\partial U\equiv\partial x$ implies
+$v(\partial U)\ge-1-2t/3$.
+The polynomial for $\zeta$ gives
 $v(\partial\zeta)\ge-1/2$, and the coefficient of $\partial U$ in the
 quotient rule has valuation $1/2$. Thus, as in \cite[(6.2)]{B},
 \begin{equation}\label{eq:far}
  v(\partial s)\ge-\sh-2t/3,\qquad
            g_v=J(\sh+2t/3)\ \text{is admissible}.
 \end{equation}
-We will also use \cite[Lemma 6.3]{B} at $3$ when $x$ is close to $1$.
+Appendix~\ref{app:lean} gives an example where dropping this extra
+hypothesis changes the score. When $x$ is close to $1$ we use
+\cite[Lemma 6.3]{B} instead.
 
 
 \section{A common local calculation away from three}\label{sec:local}
@@ -637,12 +810,17 @@ zero and is therefore $\xi$ times an element of $\Ainf$. Cancellation
 before passing to the square-zero quotient identifies its coefficient
 with $t$. The converse uses surjectivity onto $\OO_{\C_p}$.
 
-For every $x\in K^\times$ choose $L_x\in K$ congruent to $\Dl x$ modulo
-$\OO_{\C_p}$, using density. These values give \id{Coefficients} in the code.
-Declare $(x,l)$ valid if $x\in K^\times$, $l\in K$ and
-$l-\Dl x\in\OO_{\C_p}$. This is equivalent to $L_x-l$ being integral.
-The expression \id{lb} is $\widetilde x-\xi xl$. For integral $x$ it
-belongs to $I$ by \eqref{eq:detect}. It need not equal a chosen
+For $x\in K^\times$ choose $L_x\in K$ congruent to $\Dl x$ modulo
+$\OO_{\C_p}$ by density, and set $L_0=0$. In \id{LocalOrder} one may
+store $0$ at the zero argument since \id{Holds}, \id{Deep} and \id{loss}
+handle zero separately. These choices give \id{Coefficients}.
+For $x\ne0$ a representative $l\in K$ is valid if $l-L_x$ is integral,
+equivalently if $l-\Dl x$ is integral. For such $l$ and \emph{integral}
+$x$, the expression \id{lb} satisfies
+\[
+       \widetilde x-\xi xl=\langle x\rangle+\xi x(\Dl x-l)\in I
+\]
+by \eqref{eq:detect}. It need not equal a chosen
 Teichm\"uller representative. Rational $p$-integral inputs have integral
 algebraic lifts. The rule for $4x,4/x$ uses $\Dl4\equiv0$, so $l,-l$
 work. For the compatibility rule suppose
@@ -662,50 +840,222 @@ containing every prime dividing $6f(0)\operatorname{disc}(f)$.
 Off $T$ the roots are unramified units, and so are their cube roots.
 There zero weights give the lower bound zero, with zero height correction.
 
-For each marked point and each place over $T$, consider the set of
-available lower bounds $g_v+e_v(U)$ from Proposition~\ref{prop:point}.
-Include the zero-weight integral chart with a sufficiently negative
-lower bound for the coefficient. This set is nonempty. It is bounded
-above, since the six positive-weight target lines have finite contact
-with the nonrational point, their charges are positive, and the envelope
-in \eqref{eq:g} is bounded above by the contact. Take its supremum as
-the local number \id{cap}. At a fixed point there are only finitely many
-places under consideration. By approximating each supremum independently
-in \eqref{eq:point} we get
+Fix a mark $U$. At each $v$ over $T$ let $\mathcal S_v$ consist of the
+following scores, each including $e_v(U)$ exactly once.
+\begin{itemize}
+\item Include the isolated-frequency estimates $e_v(U)+\gain(S,c,d,w)$
+of Proposition~\ref{prop:point} in the six integer bases of Section~2,
+for all admissible parameters. A zero-weight test with $c=0$ and a
+sufficiently negative $d$ is always available using the identity or
+exchange basis. This proves nonemptiness.
+\item At $3$ with $v(x)>0$, include every trial \eqref{eq:trial} at
+the actual loss $r$ of the identity chart. The bounds $\alpha,\beta$
+in that formula must hold uniformly on the lower kernel, the second
+on the additional kernel of the first upper reading.
+Section~\ref{sec:paired} proves admissibility and $e_v(U)=0$ here.
+\end{itemize}
+
+For every independent choice $t_v\in\mathcal S_v$ the inequality
+\eqref{eq:point} gives
+$\sum_{p\in T}\sum_{v\mid p}n_v(\log p)t_v\le h_\infty(U)+\Phi$.
+Fixing the other choices shows boundedness of each set because
+$a_v=n_v\log p>0$. Put $\mathrm{cap}_{v,U}=\sup\mathcal S_v$.
+For $\epsilon>0$ choose each score within $\epsilon/(1+\sum_v a_v)$
+of its supremum. Letting $\epsilon$ tend to zero gives
 \[
  3\left(\sum_{p\in T}\sum_{v\mid p}n_v\,\mathrm{cap}_{v,U}\log p
              - h_\infty(U)\right)\le 3\Phi .
 \]
-This is the pointwise upper bound in the formal parameter. In particular
-no simultaneous maximizing weight is required.
+No maximizer is required. The auxiliary lemma \id{BridgeAudit.independent\_caps}
+verifies precisely this finite supremum argument.
 
-We spell out how the five requirements of \id{Tests} are met.
-Away from $3$, if $x$ is a unit with $f'(x)$ a unit, simple-root
-lifting gives an unramified root. This supplies the first requirement.
-The second and third are the zero and positive weight estimates in the paragraph containing \eqref{eq:flag}. At $3$, a simple
-root with $v(x-1)\ge3$ lifts the residue $1$ in $\Q_3$, so
-\cite[Lemma 6.3]{B} applies as in Section~\ref{sec:three}. The correction
-is $1/2$. For the last requirement take the integral chart in
-\eqref{eq:far}. For $U,\zeta,s$ choose elements of $K$ congruent to their
-first-order coefficients modulo integral elements. Their corresponding
-brackets belong to $I$. The paired estimate \eqref{eq:joint} holds for
-every resulting lower bound $-\ell\le0$. If the program uses any
-integral bracket $\widetilde x-\xi d_x$ with $d_x$ integral, then
-$\partial x$ is integral by \eqref{eq:detect}. Thus these tests remain
-valid for the representatives in the formal calculation.
+\medskip
+\noindent\textbf{Coordinates and isolated tests.}
+In \id{Tests} use the image of the same $U,\zeta$ at the chosen place
+throughout. The equations in \id{FlagBasis.Coordinates} are the two
+components of $L(U)=\lambda(\alpha+s\beta)$. The fields record
+$v(\lambda)=e$ and $v(s)\ge c$. Write $\alpha=(a_0,b_0)$,
+$\beta=(a_1,b_1)$ and $L(U)=(L_1,L_2)$. The identity
+\[
+ b_1 L_1-a_1 L_2=\lambda(a_0b_1-b_0a_1)=\pm\lambda
+\]
+shows that if both entries have valuation at least $h$, then $h\le e$.
+Conversely $h\le e$ suffices since both entries of $\alpha+s\beta$
+are integral. This proves $e=e_v(U)$ even if an entry vanishes.
+It is the assertion of \id{FlagBasis.Coordinates.common}.
 
-The predicate \id{WeightedIntegral} uses tagged sums with interval
-weights $1/a-1/b$ on $[a,b]$. It allows every ordinary tagged partition
-of sufficiently small mesh. Its value on our continuous envelope therefore
-agrees with the integral against $dz/z^2$.
+For $s\ne0$, \id{Eligible} further
+requires a valid $l$ with $v(sl)\ge d$. Indeed
+\[
+             \partial s-sl=s(\Dl s-l),\qquad
+             v(\partial s-sl)\ge c\ge d.
+\]
+Thus $v(sl)\ge d$ is equivalent to $v(\partial s)\ge d$, even if $d>0$.
+The lemma \id{FlagBasis.depth\_iff} checks this step for two logarithmic
+representatives differing by an integral element. At $s=0$ use $\partial0=0$ without a logarithm. The tagged sums in
+\id{WeightedIntegral} weight $[a,b]$ by $1/a-1/b$, its mass for $dz/z^2$.
+For our continuous envelope their limit $I_0$ is the ordinary weighted
+integral by uniform continuity. The field \id{Tests.isolated} follows
+by multiplying the inequality $e+\gain(S,c,d,w)\le\mathrm{cap}_{v,U}$
+by $3/2$ to obtain
+\[
+                  I_0-Sw\le (3/2)(\mathrm{cap}_{v,U}-e).
+\]
+Here \id{FlagBasis.target\_height} computes $S$ from the integer row.
+
+\medskip
+\noindent\textbf{Existence of the required charts.}
+We give the five remaining fields of \id{Tests}.
+\begin{enumerate}
+\item For \id{unramified}, $p\ne3$ and $x,f'(x)$ are units. Lift the
+simple residue root over an unramified extension, and then lift $U$
+using the unit $3U^2$. Since $\zeta$ is also unramified, the identity
+or exchange basis with unit denominator has $e=c=d=0$.
+\item For \id{integral}, the unit case following \eqref{eq:flag} gives
+$\partial U$ integral. The same choice of denominator gives $e=c=d=0$.
+Both cases use $w=0$.
+\item For \id{signedUnit}, set $h=c-d\ge0$. A valid representative
+for $X-1$ of valuation at least $-h$ transfers this bound to $\Dl(X-1)$.
+Use \eqref{eq:flag} at the indicated centre with $e=0$.
+At $2$ the centres for each \emph{fixed} sign still have distinct
+reductions. Different signs give separate trials bounded by one cap.
+\item For \id{short}, the simple root reducing to $1$ lies in $\Q_3$
+by uniqueness of the Hensel lift. Apply \cite[Lemma 6.3]{B} over
+$\Q_3(\zeta)$ with ramification index $2$, $j=0$ and $b=m=v(x-1)\ge3$.
+The short basis gives $(c,d,e)=(m-3/2,m-5/2,1/2)$.
+\item For \id{nonunit}, $v(x)>0$ gives the identity basis with
+$\lambda=1-U$, $c=e=0$ by \id{FlagBasis.standard}. For $U,\zeta,s$
+choose $d_U,d_\zeta,d_s\in K$ congruent to their first coefficients
+modulo integral elements. The three brackets belong to $I$ by
+\eqref{eq:detect}. As $D=\partial s$ and $d_s$ differ by an integral
+element, both are integral or both have the same negative valuation.
+The loss $r$ is the same in either representation.
+\end{enumerate}
+
+\noindent\textbf{The actual loss and the numerical substitution.}
+For \id{FarChart.slotsFor} use \id{Twelve.Paired.Model} with $W=\Ainf$,
+$F=\C_3$, $\theta,\varphi,\xi,\pi,a,D$ as in Section~\ref{sec:paired}.
+Evaluations can lie outside $K$. Choose a bracket for each integral
+argument and extend by zero elsewhere. For \id{br\_dvd}, if $t\ne0$
+and $3v(t)\ge1$, the quotient of the compatible systems has valuations
+$(3v(t)-1)/3^j\ge0$, including equality. The predicate \id{Model.Bounds}
+quantifies over all $y,z$ satisfying \eqref{eq:ker} and over $q$ with
+$A=\xi q$ for the second reading. The four values in \id{Input.integrate}
+are forced by \id{WeightedIntegral.unique} and \id{Paired.masses}.
+Their numerator is $-r/4+(\alpha+\beta)/12-5r/12$ and the denominator
+is $3/2$. Their quotient belongs to $\mathcal S_v$ by construction.
+This last implication is checked separately by \id{BridgeAudit.from\_trials}.
+
+This gives \id{FarChart.slots} at the actual loss. Only when
+\id{Earn.far} supplies an integral $d_x$ with $\widetilde x-\xi d_x\in I$
+do we use \eqref{eq:far}. Subtracting $\langle x\rangle$ and applying
+\eqref{eq:detect} gives $\partial x-d_x$ integral. The lemma
+\id{FarChart.loss\_le\_of\_integral} then yields $r\le1/2+2v(x)/3$.
 
 Finally the twelve local marks are a permutation of three cube roots
-over each of the four local roots. The local degree weights sum to one.
-The archimedean heights have the common enumeration of embeddings required
-by \id{Cover.Averaged}. These choices supply \id{PointwiseInput} on paper.
+over each of four local roots. Local degree weights sum to one, and
+the archimedean heights have the common enumeration of embeddings
+required by \id{Cover.Averaged}. This supplies \id{PointwiseInput}
+on paper, subject to the cited external results.
 
+\subsection{Two boundary examples}
+Both examples have four distinct nonzero roots and all their $U$ have
+complex modulus different from one. By Section~2 all twelve marks are
+nonreal. Thus both quartics fall within the scope of \id{PointwiseInput}.
+
+\medskip
+\noindent\textbf{Why the basis is integral over $\Z$.}
+At $5$ take $U^2=5$, $x=U^3$ and $f(X)=(X^2-125)(X^2-2)$.
+Since $2\Dl U\equiv1/5$, we have $v(\partial U)=-1/2$.
+In the identity chart $1-U$ and $(\zeta-\zeta^2)/(1-U)^2$ are units,
+and $\zeta$ is unramified. Hence $v(\partial s)=-1/2$.
+All frequencies are isolated at $5$. At weight zero
+\cite[Lemma 2.4]{S} gives
+$D_v^0/\log5=(-1/2)\int_1^4 dz/z^2=-3/8$.
+The local rows $(1,s),(0,1)$ would make the new coordinate zero,
+spuriously suggesting a lower bound of zero. This change of basis is
+excluded by $\mathrm{GL}_2(\Z)$, even though its determinant is one.
+
+\medskip
+\noindent\textbf{Why the first coefficient of $x$ matters.}
+At $3$ take $f(X)=(X^2-3)(X^2-2)$ and $x^2=3$, $U^3=x$.
+By \cite[Lemma 4.1]{B}, $2\Dl x\equiv 1/3$ and $6\Dl U\equiv 1/3$.
+The left sides have valuation $-1$. Since $v(6)=1$, this gives
+$v(\partial x)=-1/2$ and $v(\partial U)=1/6-2=-11/6$.
+For the identity chart,
+\[
+ \partial s\equiv
+ \frac{\partial\zeta-U\partial(\zeta^2)}{1-U}
+ +\frac{\zeta-\zeta^2}{(1-U)^2}\partial U .
+\]
+The first term has valuation at least $-1/2$ and the second has
+valuation $1/2-11/6=-4/3$. Thus $r=4/3>5/6=1/2+2v(x)/3$.
+
+In fact the zero-weight score in this chart is strictly smaller than
+$J(5/6)$. For $r>1$ use the notation of Section~\ref{sec:paired}.
+With $h_*=D^{-3}$ and $v(b_*-a_*h_*)=1$,
+\[
+ (\varphi z)_*=-h_*Y_*+b_*Z_*,\quad
+ A_*=(b_*-a_*h_*)Y_*+a_*b_*Z_* .
+\]
+Taking $y=1,w=0$ attains valuation $1$ in the first upper reading.
+Next take $w=1$ and choose $y$ with
+$Y_*=-a_*b_* /(b_*-a_*h_*)$. This value is integral and
+$\theta\varphi$ is onto $\OO_{\C_3}$ since Frobenius on $\Ainf$ is
+bijective and $\theta$ is onto. Now $A_*=0$ and $v((\varphi z)_*)=1$.
+The integral $q_*$ in \eqref{eq:second} cannot cancel the term of
+valuation $1-r<0$. Both pivot bounds are sharp. Including the isolated
+interval, the score is $J(4/3)=-5/9<-11/36=J(5/6)$.
+This example concerns one fixed trial. The supremum over all trials
+may be larger. For our specific quartic the two uses of \eqref{eq:far}
+in Section~\ref{sec:three} establish integrality first, via $T=3/x$
+and $y=(x+3)/3$ respectively.
+
+\clearpage
 \subsection{What is machine checked}
-The Lean declarations below lie in the \id{Twelve.Paper} namespace. The theorem \id{quartic\_of\_pointwise} deduces the
+The table summarizes the verification of the argument.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{.27\linewidth}@{\hspace{.03\linewidth}}p{.69\linewidth}@{}}
+\toprule
+Step & Scope of verification\\
+\midrule
+External input &
+Sections~3 and B.1--B.2 give the proposed construction from
+\cite{S,B}. The concrete rings, spectral theorem and construction
+of \id{PointwiseInput} require mathematical review.\\[4pt]
+Local deductions &
+Given the abstract data, Lean checks the common factor, flag heights,
+paired pivots, integrality needed for \eqref{eq:far} in Section~5
+and the resulting estimates.\\[4pt]
+Finite computation &
+Lean proves the reduction to a Boolean certificate. Two independent
+enumerations also check the list through $2^{54}$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In \id{Twelve.Paired}, \id{Model.frobenius} proves \eqref{eq:frob}.
+\id{Model.retained\_factor} and \id{Model.second} prove the
+divisibility step and second bound using the stated ring data.
+The lemma \id{masses} evaluates the four integrals by telescoping
+tagged sums. The theorem \id{Input.bound} combines \id{Model.small} and
+\id{Model.large} with \id{Input.score} to give \eqref{eq:joint}.
+\id{Model.coarse} gives the truncated bounds. The checks \id{gain\_formula}, \id{gain\_max} and
+\id{at\_half} verify \eqref{eq:gain36}, its equality case and the
+two values at $1/2$. Realizing the model and relating the readings
+to the spectral inequality are external steps.
+
+In \id{Twelve.Paper}, \id{Tests.bound} uses \id{Tests.from\_chart}
+for the isolated tests and \id{FarChart.bound\_of\_integral} for
+the numerical substitution at $3$. The latter invokes \id{Input.bound}.
+The auxiliary \id{BridgeAudit.far\_boundary} checks the $x^2=3$ example
+under explicit model assumptions, including $v(L_3)=-1$ and, for the
+trial bound, surjectivity of $\theta\varphi$ onto integral elements.
+These auxiliary checks do not construct \id{PointwiseInput}.
+
+The theorem \id{quartic\_of\_pointwise} deduces the
 averaged comparison using the weights, permutations and endpoints above.
 The theorem \id{all\_tests} proves the required local estimates for our
 quartic at every prime. It does not take the computed table of local
@@ -790,10 +1140,13 @@ The named author is responsible for the manuscript and its attribution.
 
 \medskip
 \noindent\textbf{Version history.}
-This version revises the title and presentation, adds a byline and
-expands the AI disclosure in the
-\href{https://github.com/xiangyinuo4-droid/consecutive-3-full/tree/d369f0eefff6d4eb76ceafa69bf0dab6a6c80fe5/Cubefull}{earlier anonymous draft
-(commit \id{d369f0eeff})}. The derivations and accompanying code are unchanged.
+A Gemini review supplied by Xiang prompted the expanded derivation of
+\cite[Lemma 4.2(ii)]{B} and the formal checks of the upper readings.
+This review draft specifies the integer bases, separates chart existence
+from the derivative estimate and adds the boundary examples.
+The cutoff is unchanged from the
+\href{https://github.com/xiangyinuo4-droid/consecutive-3-full/tree/a1b050269247eae75a6f27af7c5e666840cf8f54/Cubefull}{preceding draft
+(commit \id{a1b0502692})}.
 
 \begin{thebibliography}{99}
 \bibitem[B]{B} OpenAI,

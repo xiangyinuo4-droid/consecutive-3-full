@@ -6,127 +6,103 @@
 \setsansfont{Noto Sans CJK SC}
 \XeTeXlinebreaklocale "zh"
 \XeTeXlinebreakskip=0pt plus 1pt
-\setlength{\emergencystretch}{3em}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{5pt}
 \renewcommand{\baselinestretch}{1.12}
 \definecolor{ink}{HTML}{133955}\definecolor{accent}{HTML}{006F6A}
+\newfontfamily\enface{Latin Modern Sans}
+\definecolor{shade}{HTML}{EDF5F4}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\small\color{ink}Yinuo Xiang \quad / \quad 连续双 3-full}
-\fancyhead[R]{\sffamily\small\color{accent}论文审阅说明与贡献声明}
-\fancyfoot[L]{\sffamily\small\color{ink}以所引预印本为前提的证明稿 \quad · \quad 供独立复核}
-\fancyfoot[R]{\sffamily\thepage\ / 3}
+\fancyhead[R]{\sffamily\small\color{accent}论文审阅说明}
+\fancyfoot[L]{\sffamily\small\color{ink}未发表审阅稿 \quad · \quad 以文献 [S] 和 [B] 的指定结果为前提}
+\fancyfoot[R]{\sffamily\thepage\ / 2}
 \newcommand{\head}[1]{\par{\Large\sffamily\bfseries\color{ink}#1}\par}
-\newcommand{\subh}[1]{\par{\sffamily\bfseries\color{accent}#1}\par}
-\newcommand{\Q}{\mathbb Q}
-\newcommand{\Z}{\mathbb Z}
-\newcommand{\Dlog}{\mathcal D}
-\newcommand{\ord}{\operatorname{ord}}
-\newcommand{\refS}{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{\textcolor{accent}{[S]}}}
-\newcommand{\refB}{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026/paper.pdf}{\textcolor{accent}{[B]}}}
+\newcommand{\subh}[1]{\par\vspace{2pt}{\sffamily\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\focus}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{shade}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\par\endgroup}
+\newcommand{\id}[1]{\texttt{#1}}
+\newcommand{\repo}{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints}
+\newcommand{\refS}{\href{\repo/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{\textcolor{accent}{[S]}}}
+\newcommand{\refB}{\href{\repo/Beals-conjecture-and-primes-of-order-three-December-14-2026/paper.pdf}{\textcolor{accent}{[B]}}}
 \begin{document}
-\head{不存在连续两个均为 3-full 的正整数}
-\subh{问题与结论}
-称正整数 $m$ 为 $3$-full，如果每个整除 $m$ 的素数 $p$ 都满足 $p^3\mid m$。例如 $72=2^3\cdot3^2$ 不满足，$216=2^3\cdot3^3$ 满足。按空条件，$1$ 也满足。
+\head{连续两个正整数能否都是 3-full？}
+{\sffamily\color{ink}No Two Consecutive Positive Integers Are 3-Full \quad / \quad Yinuo Xiang}
 
-\textbf{主定理。} 采用英文稿第 3 节列出的两份预印本结果，可推出
-\[
-  \boxed{\forall n\ge1,\quad\exists\,p\ {\rm prime},\quad
-  v_p\big(n(n+1)\big)\in\{1,2\}.}
-\]
-这里 $v_p$ 是素因子 $p$ 的指数。因相邻两数互素，该结论等价于不存在连续两个 $3$-full 正整数。这对应埃尔德什第 366 题的弱变体。原题只要求 $n$ 为 $2$-full、$n+1$ 为 $3$-full，仍在本稿范围之外。
+若正整数 $m$ 的每个素因子 $p$ 都满足 $p^3\mid m$，则称 $m$ 为 $3$-full。例如 $216=2^3\cdot3^3$ 是 $3$-full，而 $72=2^3\cdot3^2$ 不是。按此定义 $1$ 也满足条件。
 
-\subh{固定差为一如何进入证明}
-令 $M=n+1$，将两项排序成 $a,b$ 并使 $3\nmid b$。取 $\sigma=a-b=\pm1$。考虑
-\[
-  x=U^3,\qquad \frac{(x-1)(x+3)^3}{(x+1)(x-3)^3}=\frac ab.
-\]
-由于 $a,b$ 只差一，消去分母后便得到首一整系数方程
-\[
- x^4-\sigma(16M-8)x^3+18x^2-27=0.
-\]
-四个根各给出三个立方根。对这十二个点应用 \refS\ 定理 3.3 并取平均。借助 \refB\ 的局部估计，分子、分母分别贡献至少 $0.0682\log a$、$0.0318\log b$，在 $3$ 处还须扣去至多 $(7/18)\log3$。无穷处平均高度的主项为 $(\log M)/12$。两边系数之差为
-\[
-           0.0682+0.0318-\frac1{12}=\frac1{60}.
-\]
-当 $M\ge2^{54}$ 时，合并常数得到 $(\log M)/60<0.615$，又有 $(\log M)/60\ge54\log2/60>0.623$，矛盾。这里没有另加显式 $abc$ 猜想。
+\textbf{稿件主张。} 假设 \refS\ 的谱高度不等式及 \refB\ 中所引局部结果成立，则对每个正整数 $n$，乘积 $n(n+1)$ 至少有一个素因子的指数为 $1$ 或 $2$。由于相邻两数互素，这等价于排除所有连续的 $3$-full 数对。本文研究埃尔德什第 366 题的弱变体。原题中 $n$ 仅需为 $2$-full、$n+1$ 为 $3$-full，仍在本稿范围之外。
 
-\subh{局部计算中的关键一步}
-若 $p\mid ab$，令 $A$ 为被 $p$ 整除的那一项，另一项为 $B$。当 $A=a$ 时取 $X=x$，否则取 $X=-x$。令 $Y=(X-1)/4$、$Z=Y+1$、$q=(A-B)A/16$，则 $YZ^3=qX^3$。在 $Y,Z$ 均为整元，$X,2Y-1$ 均为单位时，记 $\mathcal D$ 为一阶对数系数。把乘法关系与两个线性关系合并，得到模整元的同余
+\focus{\textbf{最希望请您核对的一步}\quad 英文稿第 3 节与附录 B 能否从两篇预印本所引结果推出 \id{PointwiseInput}？Lean 主定理仍以此命题为前提，请重点看以下两处。}
+
+\subh{一、哪些坐标可以用来计算局部贡献？}
+对固定标记点和固定有限处，取 $\mathrm{GL}_2(\mathbb Z)$ 中一个矩阵的两行 $\alpha,\beta$ 作为旗标基。即矩阵元素均为整数，行列式为 $\pm1$。若 $P_U=[\alpha+s\beta]$ 且 $v(s)\ge0$，就得到所用的整坐标。同一处各频率必须使用同一组基和同一权重。零权时可交换两个坐标以取得单位分母。附录 B.3 在 $5$ 处给出一个例子，任取局部基会将 $-3/8$ 的读数误判为零。
+
+为何行列式重要？若原行向量 $(L_1,L_2)=\lambda(\alpha+s\beta)$，其中 $\beta=(c,d)$，则 $dL_1-cL_2=\pm\lambda$。因此 $v(\lambda)=\min\{v(L_1),v(L_2)\}$。三进短旗标的公共因子修正为 $1/2$，只计一次。
+
+\subh{二、何时可以代入三进数值界？}
+设 $\zeta$ 是本原三次单位根，$v(3)=1$，$\partial$ 为 \refB\ 定义的一阶系数。若 $U^3=x$ 且 $v(x)>0$，则 $1-U$ 为单位，可直接取
 \[
- (2Y-1)^2\mathcal D Y\equiv XZ\mathcal D q .
+   s=\frac{\zeta-\zeta^2 U}{1-U},\qquad
+   r=\max\{0,-v(\partial s)\}.
 \]
-左侧系数为单位。这一步保留了 $Z$ 的赋值，无需在整误差同余中除以可能不是单位的 $Y$ 或 $Z$。
+此时 $s$ 整，$\partial s=0$ 时约定 $r=0$。构造局部模型时只需实际损失 $r$。使用
+$r\le\ell=\tfrac12+\tfrac23v(x)$ 时还须证明 $\partial x$ 为整元。这是因为
+\[
+  3U^2\partial U\equiv\partial x\equiv0\pmod{\mathcal O_{\mathbb C_3}}
+  \quad\Longrightarrow\quad v(\partial U)\ge -1-\tfrac23v(x).
+\]
+在商法则中，$\partial U$ 的系数赋值为 $1/2$，其余项赋值至少为 $-1/2$，由此得到 $r\le\ell$。下一页给出了只假设 $v(x)>0$ 时这一界失效的例子。
 
-\subh{有限区间的独立验证}
-在 $[1,2^{54}]$ 内，两种方法分别按素数幂和 $u^3v^4w^5$ 生成全部 $3$-full 数。两张去重排序表逐项相同，共 $1\,156\,359$ 个数，最小间距为 $3$。Lean 另用自然数运算验证相邻差不为一。大范围和小范围在同一端点衔接。
+\subh{证明路线与有限区间}
+设存在反例。记 $M=n+1$，将两数记为 $a,b$ 并使 $3\nmid b$。令 $\sigma=a-b=\pm1$。由
+\[
+   \frac{(x-1)(x+3)^3}{(x+1)(x-3)^3}=\frac ab
+   \quad\Longrightarrow\quad
+   x^4-\sigma(16M-8)x^3+18x^2-27=0
+\]
+得到四个根，每根给出三个立方根 $U$。对十二个标记点分别应用 \refS\ 的定理 3.3 再取平均。局部下界与无穷处上界的 $\log M$ 系数相差 $0.0682+0.0318-1/12=1/60$。合并常数后，若 $M\ge2^{54}$，则 $\log M/60<0.615$，但 $54\log2/60>0.623$，产生矛盾。
 
-\subh{建议先核对的两处}
-英文稿第 4 节用同一个局部恒等式处理普通素数和 $2$ 处的高指数。第 5 节处理 $3$ 处时，唯一满足 $v_3(x)=0$ 的分支的有限高度修正必须只算一次。附录 B 说明了预印本定理如何给出 Lean 使用的数学前提。
+在 $[1,2^{54}]$ 内，按素数幂及按 $u^3v^4w^5$ 枚举得到的两份去重列表逐项相同。共 $1\,156\,359$ 个 $3$-full 正整数，最小间距为 $3$。
 \newpage
-\head{如何审阅 Lean 证明}
-\subh{先看主定理类型}
-以下定理位于 \texttt{Twelve/WithNative.lean} 的 \texttt{Twelve.Paper} 命名空间中。
+\head{边界检验与 Lean 审阅入口}
+\subh{一个不满足整性条件的例子}
+附录 B 涉及一般的首一整系数四次式。取 $f(X)=(X^2-3)(X^2-2)$，在三进处取 $x^2=3$，$U^3=x$。记 $\mathcal D(z)=\partial z/z$。由 \refB\ 引理 4.1，模 $\mathcal O_{\mathbb C_3}$ 有
 \[
-\begin{aligned}
-&\texttt{no\_pair}\ (P:\texttt{PointwiseInput})\\
-&\qquad:\quad\neg\,\exists\,n:\mathbb N,\quad 0<n\ \land\
-     \texttt{CubeFull}\ n\ \land\ \texttt{CubeFull}\ (n+1).
-\end{aligned}
+   2\mathcal D(x)\equiv \tfrac13,\qquad
+   6\mathcal D(U)\equiv\tfrac13 .
 \]
-\texttt{PointwiseInput} 是一个显式前提，适用于任意满足非实性等条件的首一整系数四次多项式。它要求存在相容的局部赋值、一阶系数与测试数据，并对每个标记点给出谱高度上界。它没有假定本题特定的系数、指数分支和最终排除结论。论文在附录 B 里给出这个前提的数学推导。Lean 尚未从两篇预印本的基础理论构造该前提的证明项。
+因 $v(6)=1$，得 $v(\partial x)=-1/2$，$v(\partial U)=-11/6$。在 $\partial s$ 的商法则中，$\partial U$ 的系数为 $\frac{\zeta-\zeta^2}{(1-U)^2}$，赋值为 $1/2$。其余项的赋值至少为 $-1/2$，故 $v(\partial s)=-4/3$。因此
+\[
+  r=\tfrac43>\tfrac56=\tfrac12+\tfrac23v(x).
+\]
+这个例子说明不能省去 $\partial x$ 的整性条件。英文稿第 5 节的两处实际应用分别用 $T=3/x$ 和 \mbox{$y=(x+3)/3$} 证明整性，得到 $J(1)=-7/18$ 与 $J(7/6)=-17/36$。
 
-\subh{代码与论文对照}
-\begin{tabular}{@{}p{.395\linewidth}p{.55\linewidth}@{}}
+\subh{配对估计中的 $1/36$}
+在相同的实际损失 $r$ 下，保留 $\langle3\rangle$ 因子后得到的下界与截断下界之差为
+\[
+ J(r)-J_{\rm tr}(r)=\frac{\max\{0,\min(3r-1,1-r)\}}{18}\le\frac1{36}.
+\]
+只有在 $r=1/2$ 时取等号，此时下界从 $-1/6$ 提高至 $-5/36$。$J(1)$ 和 $J(7/6)$ 的增量均为零。
+
+\subh{建议的代码阅读顺序}
+\begin{tabular}{@{}p{.345\linewidth}@{\hspace{.031\linewidth}}p{.615\linewidth}@{}}
 \toprule
-入口（文件均在 \texttt{Twelve/}） & 复核重点\\
+文件 & 核对内容\\
 \midrule
-\texttt{Average.lean}、\texttt{Pointwise.lean} & 展开 \texttt{PointwiseInput} 和 \texttt{Tests}。检查每个素数处允许不同的根排列，权重和为一。\\[4pt]
-\texttt{Representatives.lean} & 从对数系数模整元的乘法关系证明商的相容选择，再在平方零环内得到精确等式。\\[4pt]
-\texttt{ScoresOdd.lean}、\texttt{ScoresTwo.lean} & 在 $Y=(X-1)/4$ 下，关键系数为 $(2Y-1)^2$。另行处理偶数项指数恰为 $3$ 的情形。\\[4pt]
-\texttt{ScoresThree.lean} & 核对倒数代换 $T=3/x$ 和局部参数 $y=(x+3)/3$。所有涉及非单位的除法均需追踪误差。\\[4pt]
-\texttt{AllPlaces.lean}、\texttt{Conclusion.lean} & 证明支撑集之外可取零收益，汇总各素数的贡献，排除 $n+1\ge2^{54}$。\\[4pt]
-\texttt{Finite.lean}、\texttt{NativeCheck.lean} & 证明候选生成无遗漏并实际运行有限区间判定。\\
+\id{WithNative.lean}\newline\id{Average.lean} & 先读 \id{no\_pair} 的参数，再展开 \id{PointwiseInput}。每个标记都需要逐点上界。\\[5pt]
+\id{IntegralFlags.lean}\newline\id{Pointwise.lean} & 核对行列式、公共因子赋值、三进整坐标，以及代入数值界所需的额外整性条件。\\[5pt]
+\id{Paired.lean}\newline\id{ScoresThree.lean} & 从两次上层读数推导配对下界，核对三进两条分支中的整性证据。\\[5pt]
+\id{BridgeAudit.lean} & 复查 $x^2=3$ 的边界检验。请同时查看关于 $\mathcal D(3)$ 的赋值和求值映射满射性的前提。\\
 \bottomrule
 \end{tabular}
 
-\subh{机器验证的范围}
-\texttt{reduction\_pointwise} 明列谱高度前提和有限证书。上界 $2^{54}$ 的证书用 \texttt{native\_decide} 计算，须额外信任 Lean 编译器和执行环境，审计会列出 \texttt{Lean.ofReduceBool}。较小区间 $2^{18}$ 另有纯内核验证。
+\textbf{机器验证范围。} 具体局部模型的实现及从原始谱不等式到形式化前提的推导仍需纸面核查。完整有限证书采用 \id{native\_decide}，额外依赖 Lean 编译器与执行环境。审阅 \id{audit.txt} 时请同时阅读定理参数和公理列表。
 
-在工程目录运行 \texttt{bash verify.sh} 会重新编译并打印定理类型和公理依赖。审阅时需同时读两者。打印公理列表不会显示作为函数参数传入的数学前提。工程中的 \texttt{audit.txt} 保存完整输出。
+\subh{署名、分工与文献}
+Yinuo Xiang 选择问题、确定研究方向并提出复核要求，对稿件及归属负责。\mbox{ChatGPT} 和 Codex 完成了大部分数学推导，编写 Lean 证明及复算程序，执行计算并起草稿件。Gemini 的审阅意见促成配对估计的复核。英文稿末列明 AI 参与的五类任务，未按工时或贡献百分比划分。
 
-\subh{文献与适用范围}
-\refS\ 与 \refB\ 链接到英文稿所用的两个固定版本。本稿采用其定理作为外部结果，未声称独立验证预印本全文。署名作者与 AI 的具体分工见第 3 页。
-\newpage
-\head{作者贡献与生成式 AI 使用声明}
-{\sffamily\bfseries Yinuo Xiang}\quad 署名作者\par
-{\sffamily\color{ink}No Two Consecutive Positive Integers Are 3-Full}
-
-\subh{研究选题与方向}
-Yinuo Xiang 选择研究埃尔德什第 366 题的双 3-full 变体，把目标从证明充分大时不存在解推进到排除全部正整数解。作者提出考察两份 OpenAI 预印本中的方法能否用于这个变体，并要求明确区分外部前提和推导结论、查找证明缺口、进行 Lean 形式化。
-
-\subh{ChatGPT 和 Codex 完成的工作}
-在作者指导下，OpenAI 的 ChatGPT 和 Codex 完成了本文大部分数学推导，编写了配套程序并起草了论文。下表按任务列出具体工作。
-
-\begingroup
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{@{}p{.188\linewidth}@{\hspace{.038\linewidth}}p{.763\linewidth}@{}}
-\toprule
-任务 & AI 生成或执行的工作\\
-\midrule
-数学推导 & 给出十二次覆盖在本题中的用法，推导各素数处的局部估计，单独处理 $2$ 和 $3$，合并高度估计得到 $2^{54}$ 的界。撰写附录 B 中从外部文献到形式化前提的推导。\\[5pt]
-Lean 形式化 & 编写和修订本工程的定义与证明，包括局部计算、从 \texttt{PointwiseInput} 到主定理的推导和有限验证证书。\\[5pt]
-计算程序 & 编写 \texttt{check.py} 检查多项式恒等式和常数界，编写 \texttt{finite.cpp} 用两种方法生成区间内的 3-full 数。\\[5pt]
-执行与核查 & 运行 Lean 构建和复算程序，比对两份整数列表，检查主定理类型与公理依赖。实际计算由相应编译器和程序执行。\\[5pt]
-写作与排版 & 起草英文论文全部六节正文和两个附录、中文审阅说明，并完成两份文档的 \LaTeX{} 排版。\\
-\bottomrule
-\end{tabular}
-\endgroup
-
-\subh{如何理解任务比例}
-上述五类技术工作均有 AI 实质生成或执行，覆盖 5/5。此比例仅按表中的技术任务类别统计。现有记录无法可靠量化作者和 AI 各自投入的工时、原创性或学术贡献比例。
-
-\subh{外部来源与审阅责任}
-谱高度不等式和所引用的局部结果来自 \refS\ 和 \refB。Lean 主定理保留 \texttt{PointwiseInput}，完整有限计算依赖 \texttt{native\_decide} 和 Lean 编译器。拟议论证仍待人工独立核查，尤其是第 3 节及附录 B。署名作者对稿件内容和贡献归属负责。
-
-\subh{版本记录}
-本版修订标题和结论表述，补充署名与 AI 贡献声明。推导和程序沿用\href{https://github.com/xiangyinuo4-droid/consecutive-3-full/tree/d369f0eefff6d4eb76ceafa69bf0dab6a6c80fe5/Cubefull}{\textcolor{accent}{原匿名审阅版（提交 d369f0eeff）}}。
+{\small\enface
+\refS\ OpenAI, Absolute spectral height inequalities on the projective line, 2026-12-14.\\
+\refB\ OpenAI, Beal's conjecture and primes of order three, 2026-12-14.}
 \end{document}

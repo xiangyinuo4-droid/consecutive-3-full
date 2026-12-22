@@ -97,6 +97,25 @@ for j in [0,1]:
     print("PASS: type",j,"base > 12 rate, increment > 4 rate, even order 3 > 3 rate")
 require(gain("1.5",".5",".5",0)>Q(".226"))
 def loss3(ell): return 5*ell/18+max(0,(2*ell-1)/9)
+# [B, Lemma 4.2(ii)] at p=3. Check the pivot arithmetic at each
+# breakpoint, inside each affine piece, and at both losses used in §5.
+lower,upper,isolated=mass(1,Q(4,3)),mass(3,4),mass(Q(4,3),3)
+total=2*mass(1,4)
+require((lower,upper,isolated)==(Q(1,4),Q(1,12),Q(5,12)))
+def paired3(r):
+    first=min(Q(1),3*r)
+    weak_second=min(Q(0),first-r)
+    second=Q(0) if 3*r<=1 else min(3*r-1,1-r)
+    def score(v):
+        return (-lower*r+upper*(first+v)-isolated*r)/total
+    return score(weak_second),score(second)
+for r in (Q(0),Q(1,6),Q(1,3),Q(2,5),Q(1,2),Q(3,4),Q(1),Q(7,6)):
+    weak,strong=paired3(r)
+    require(strong==-loss3(r))
+    require(strong-weak==max(Q(0),min(3*r-1,1-r))/18)
+weak,strong=paired3(Q(1,2))
+require((weak,strong,strong-weak)==(-Q(1,6),-Q(5,36),Q(1,36)))
+print("PASS: p=3 paired pivots at loss 1/2, -1/6 + 1/36 = -5/36")
 require(loss3(Q(1))==Q(7,18) and loss3(Q(7,6))==Q(17,36))
 require(3*R[0]-(Q(".226")+Q(1,2))/4+Q(17,48)<Q(7,18))
 print("PASS: total loss at 3 <= 7/18")

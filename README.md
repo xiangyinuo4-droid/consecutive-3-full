@@ -2,17 +2,23 @@
 
 ## No Two Consecutive Positive Integers Are 3-Full
 
-**Yinuo Xiang · 预印本**　[原匿名稿](https://github.com/xiangyinuo4-droid/consecutive-3-full/tree/d369f0eefff6d4eb76ceafa69bf0dab6a6c80fe5/Cubefull)
+**Yinuo Xiang · 预印本审阅稿**　[上一版署名稿](https://github.com/xiangyinuo4-droid/consecutive-3-full/tree/a1b050269247eae75a6f27af7c5e666840cf8f54/Cubefull) · [原匿名稿](https://github.com/xiangyinuo4-droid/consecutive-3-full/tree/d369f0eefff6d4eb76ceafa69bf0dab6a6c80fe5/Cubefull)
 
-**不存在连续两个均为 3-full 的正整数。** 预印本采用英文稿第 3 节所引两篇 OpenAI 预印本的谱高度不等式与局部估计，推导出对每个正整数 $n$，存在素数 $p$ 使 $v_p(n(n+1))\in\{1,2\}$。因相邻整数互素，这等价于不存在连续两个 3-full 正整数。一个正整数为 3-full，指它的每个素因子都至少出现三次。1 也满足此定义。
+**在英文稿第 3 节所引两篇 OpenAI 预印本的谱高度不等式和局部结果成立的前提下，本文推导出不存在连续两个均为 3-full 的正整数。** 等价地，对每个正整数 $n$，都有素数 $p$ 使 $v_p(n(n+1))\in\{1,2\}$。这里 3-full 指每个素因子的指数至少为 3，按此定义 1 也满足条件。本文研究 Erdős 第 366 题的双 3-full 弱变体，混合的 2-full 与 3-full 原题仍在本稿范围之外。
+
+[**合并审阅版 PDF · 2 页中文说明和 14 页英文论文**](Cubefull-review-Xiang.pdf)
 
 [英文论文 PDF](Cubefull/paper/cubefull.pdf) · [中文审阅说明](Cubefull/paper/guide-zh.pdf) · [LaTeX](Cubefull/paper/cubefull.tex) · [Lean 代码](Cubefull/lean) · [独立复算](Cubefull/checks) · [审计记录](Cubefull/lean/audit.txt)
 
 [下载完整审阅包](https://github.com/xiangyinuo4-droid/consecutive-3-full/raw/refs/heads/main/Cubefull-review.zip) · [下载独立 Lean 工程](https://github.com/xiangyinuo4-droid/consecutive-3-full/raw/refs/heads/main/Cubefull-Lean.zip) · [复现步骤和文献版本](Cubefull/README.md) · [Left to Solve 变体题面](https://lefttosolve.com/p/Erdos366.erdos_366.variants.weaker)
 
+**本次修订**　英文稿第 3.2、3.4 节和附录 B 说明了两处适用条件。每次局部试验的旗标基必须来自 $\mathrm{GL}_2(\mathbb Z)$，在同一标记和有限处对所有频率固定。在三进处，$v(x)>0$ 足以构造整坐标，代入 $r\le 1/2+2v(x)/3$ 还需另证 $\partial x$ 是整元。附录 B.3 给出两个检验这些条件的例子。
+
+第 3.3 节补全配对估计，说明同一实际损失下精细下界相对截断下界的最大增量为 $1/36$。相应证明见 [Paired.lean](Cubefull/lean/Twelve/Paired.lean)、[IntegralFlags.lean](Cubefull/lean/Twelve/IntegralFlags.lean) 和 [Pointwise.lean](Cubefull/lean/Twelve/Pointwise.lean)。[BridgeAudit.lean](Cubefull/lean/Twelve/BridgeAudit.lean) 单独核对上确界、积分和三进边界例子。
+
 本稿用十二次有理映射把相邻条件引入高度比较。在上述前提下，若存在这样的整数对，则 $n+1<2^{54}$。两种独立的整数生成方法在 $[1,2^{54}]$ 内均得到 1,156,359 个 3-full 数，逐项相同，最小间距为 3。
 
-**形式化范围**　[主定理](Cubefull/lean/Twelve/WithNative.lean) `Twelve.Paper.no_pair` 有显式前提 [`PointwiseInput`](Cubefull/lean/Twelve/Average.lean)。附录 B 说明如何从两份预印本推导此前提，这一步尚未在 Lean 中证明。有限计算使用 `native_decide`，需要信任 Lean 编译器。请一并审阅定理类型和公理列表。
+**形式化范围**　[主定理](Cubefull/lean/Twelve/WithNative.lean) `Twelve.Paper.no_pair` 有显式前提 [`PointwiseInput`](Cubefull/lean/Twelve/Average.lean)。附录 B 说明如何从两份预印本推导此前提，这一步尚未在 Lean 中证明。有限计算使用 `native_decide`，需要信任 Lean 编译器。Lean 4.19.0 重建通过，审计脚本核对了 32 处证明引用。请一并审阅定理类型和公理列表。
 
 **贡献披露**　Yinuo Xiang 选定研究问题并指导研究。OpenAI 的 ChatGPT 和 Codex 完成了本文大部分数学推导、项目代码、计算与稿件起草。英文稿首页及文末列出具体分工。预印本仍待独立审阅，尤其是外部结果与 Lean 前提的衔接。
 

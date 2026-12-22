@@ -87,55 +87,115 @@ constructor:
                         ν.Deep lq (if ν.v q = 0 then 0 else -1) ∧
                           A.lb q lq * A.lb h lh * A.lb k lk ^ 3 = A.lb f lf * A.lb g lg ^ 3) :
     Rules p ν J
-structure Twelve.Paper.Tests {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} (R : Rules p ν J) (f : Form)
-  (x : K) (cap : ℝ) : Prop
+structure Twelve.Paper.FlagBasis : Type
+number of parameters: 0
+fields:
+  Twelve.Paper.FlagBasis.a : ℤ
+  Twelve.Paper.FlagBasis.b : ℤ
+  Twelve.Paper.FlagBasis.c : ℤ
+  Twelve.Paper.FlagBasis.d : ℤ
+  Twelve.Paper.FlagBasis.unimodular : self.a * self.d - self.b * self.c = 1 ∨ self.a * self.d - self.b * self.c = -1
+constructor:
+  Twelve.Paper.FlagBasis.mk (a b c d : ℤ) (unimodular : a * d - b * c = 1 ∨ a * d - b * c = -1) : FlagBasis
+def Twelve.Paper.FlagBasis.target : Bool → Fin 3 → FlagBasis :=
+fun x x_1 =>
+  match x, x_1 with
+  | false, 0 => { a := 0, b := 1, c := 1, d := 0, unimodular := FlagBasis.target._proof_1 }
+  | false, 1 => { a := 1, b := -1, c := 0, d := 1, unimodular := FlagBasis.target._proof_2 }
+  | false, 2 => { a := 1, b := 0, c := 0, d := 1, unimodular := FlagBasis.target._proof_3 }
+  | true, 0 => { a := 2, b := -1, c := 1, d := 0, unimodular := FlagBasis.target._proof_4 }
+  | true, 1 => { a := 1, b := 1, c := 0, d := 1, unimodular := FlagBasis.target._proof_5 }
+  | true, 2 => { a := 1, b := -2, c := 0, d := 1, unimodular := FlagBasis.target._proof_6 }
+structure Twelve.Paper.FlagBasis.Coordinates {K : Type} [Field K] (B : FlagBasis) (ν : LocalOrder K) (U ζ s scale : K)
+  (e t : ℝ) : Prop
 number of parameters: 10
 fields:
-  Twelve.Paper.Tests.unramified : p ≠ 3 → ν.Holds x 0 → ν.Holds (f.slope x) 0 → 0 ≤ cap
+  Twelve.Paper.FlagBasis.Coordinates.factor : ν.Holds scale e
+  Twelve.Paper.FlagBasis.Coordinates.depth : ν.Deep s t
+  Twelve.Paper.FlagBasis.Coordinates.first : 1 - U = scale * (↑B.a + s * ↑B.c)
+  Twelve.Paper.FlagBasis.Coordinates.second : ζ - ζ ^ 2 * U = scale * (↑B.b + s * ↑B.d)
+constructor:
+  Twelve.Paper.FlagBasis.Coordinates.mk {K : Type} [Field K] {B : FlagBasis} {ν : LocalOrder K} {U ζ s scale : K}
+    {e t : ℝ} (factor : ν.Holds scale e) (depth : ν.Deep s t) (first : 1 - U = scale * (↑B.a + s * ↑B.c))
+    (second : ζ - ζ ^ 2 * U = scale * (↑B.b + s * ↑B.d)) : B.Coordinates ν U ζ s scale e t
+def Twelve.Paper.FlagBasis.Eligible : {K J : Type} →
+  [inst : Field K] →
+    [inst_1 : CommRing J] → {ν : LocalOrder K} → {p : ℕ} → FlagBasis → Rules p ν J → K → K → ℝ → ℝ → ℝ → Prop :=
+fun {K J} [Field K] [CommRing J] {ν} {p} B R U ζ e t d =>
+  ∃ s scale, B.Coordinates ν U ζ s scale e t ∧ (s = 0 ∨ ∃ l, R.valid s l ∧ ν.Deep (s * l) d)
+def Twelve.Paper.FlagBasis.Common : {K : Type} → [inst : Field K] → LocalOrder K → K → K → ℝ → Prop :=
+fun {K} [Field K] ν U ζ e => ∀ (h : ℝ), ν.Deep (1 - U) h ∧ ν.Deep (ζ - ζ ^ 2 * U) h ↔ h ≤ e
+structure Twelve.Paper.Tests {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} (R : Rules p ν J) (f : Form)
+  (x : K) (cap : ℝ) : Type
+number of parameters: 10
+fields:
+  Twelve.Paper.Tests.U : K
+  Twelve.Paper.Tests.zeta : K
+  Twelve.Paper.Tests.hu : self.U ^ 3 = x
+  Twelve.Paper.Tests.hz : self.zeta ^ 2 + self.zeta + 1 = 0
+  Twelve.Paper.Tests.isolated : ∀ (j : Bool) (k : Fin 3) (e c d w I : ℝ),
+      (FlagBasis.target j k).Eligible R self.U self.zeta e c d →
+        FlagBasis.Common ν self.U self.zeta e →
+          0 ≤ c →
+            d ≤ c →
+              0 ≤ w →
+                WeightedIntegral (envelope c d w) 1 4 I → I - (FlagBasis.target j k).height * w ≤ 3 / 2 * (cap - e)
+  Twelve.Paper.Tests.unramified : p ≠ 3 →
+      ν.Holds x 0 → ν.Holds (f.slope x) 0 → ∃ k, (FlagBasis.target false k).Eligible R self.U self.zeta 0 0 0
   Twelve.Paper.Tests.integral : ∀ (j : Bool),
       p ≠ 3 →
-        ν.Holds (signed j x) 0 → ν.Holds (signed j x - 1) 0 → (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l 0) → 0 ≤ cap
-  Twelve.Paper.Tests.signedUnit : ∀ (j : Bool) (c d w I : ℝ),
+        ν.Holds (signed j x) 0 →
+          ν.Holds (signed j x - 1) 0 →
+            (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l 0) →
+              ∃ k, (FlagBasis.target false k).Eligible R self.U self.zeta 0 0 0
+  Twelve.Paper.Tests.signedUnit : ∀ (j : Bool) (c d : ℝ),
       p ≠ 3 →
         ν.Holds (signed j x) 0 →
           ν.Holds (signed j x - 1) c →
             (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l (d - c)) →
-              0 < c → d ≤ c → 0 < w → WeightedIntegral (envelope c d w) 1 4 I → I - flagPrice j * w ≤ 3 / 2 * cap
-  Twelve.Paper.Tests.short : ∀ (m w I : ℝ),
+              0 < c → d ≤ c → ∃ k, (FlagBasis.target j k).Eligible R self.U self.zeta 0 c d
+  Twelve.Paper.Tests.short : ∀ (m : ℝ),
       p = 3 →
         ν.Holds x 0 →
           ν.Holds (f.slope x) 0 →
             ν.Holds (x - 1) m →
-              3 ≤ m →
-                0 < w → WeightedIntegral (envelope (m - 3 / 2) (m - 5 / 2) w) 1 4 I → I - S₀ * w ≤ 3 / 2 * (cap - 1 / 2)
-  Twelve.Paper.Tests.nonunit : p = 3 → x ≠ 0 → 0 < ν.v x → Nonempty (FarChart R x cap)
+              3 ≤ m → ∃ k, (FlagBasis.target false k).Eligible R self.U self.zeta (1 / 2) (m - 3 / 2) (m - 5 / 2)
+  Twelve.Paper.Tests.nonunit : p = 3 → x ≠ 0 → 0 < ν.v x → ∃ F, F.U = self.U ∧ F.zeta = self.zeta
 constructor:
   Twelve.Paper.Tests.mk {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} {R : Rules p ν J} {f : Form}
-    {x : K} {cap : ℝ} (unramified : p ≠ 3 → ν.Holds x 0 → ν.Holds (f.slope x) 0 → 0 ≤ cap)
+    {x : K} {cap : ℝ} (U zeta : K) (hu : U ^ 3 = x) (hz : zeta ^ 2 + zeta + 1 = 0)
+    (isolated :
+      ∀ (j : Bool) (k : Fin 3) (e c d w I : ℝ),
+        (FlagBasis.target j k).Eligible R U zeta e c d →
+          FlagBasis.Common ν U zeta e →
+            0 ≤ c →
+              d ≤ c →
+                0 ≤ w →
+                  WeightedIntegral (envelope c d w) 1 4 I → I - (FlagBasis.target j k).height * w ≤ 3 / 2 * (cap - e))
+    (unramified : p ≠ 3 → ν.Holds x 0 → ν.Holds (f.slope x) 0 → ∃ k, (FlagBasis.target false k).Eligible R U zeta 0 0 0)
     (integral :
       ∀ (j : Bool),
         p ≠ 3 →
           ν.Holds (signed j x) 0 →
-            ν.Holds (signed j x - 1) 0 → (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l 0) → 0 ≤ cap)
+            ν.Holds (signed j x - 1) 0 →
+              (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l 0) → ∃ k, (FlagBasis.target false k).Eligible R U zeta 0 0 0)
     (signedUnit :
-      ∀ (j : Bool) (c d w I : ℝ),
+      ∀ (j : Bool) (c d : ℝ),
         p ≠ 3 →
           ν.Holds (signed j x) 0 →
             ν.Holds (signed j x - 1) c →
               (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l (d - c)) →
-                0 < c → d ≤ c → 0 < w → WeightedIntegral (envelope c d w) 1 4 I → I - flagPrice j * w ≤ 3 / 2 * cap)
+                0 < c → d ≤ c → ∃ k, (FlagBasis.target j k).Eligible R U zeta 0 c d)
     (short :
-      ∀ (m w I : ℝ),
+      ∀ (m : ℝ),
         p = 3 →
           ν.Holds x 0 →
             ν.Holds (f.slope x) 0 →
               ν.Holds (x - 1) m →
-                3 ≤ m →
-                  0 < w →
-                    WeightedIntegral (envelope (m - 3 / 2) (m - 5 / 2) w) 1 4 I → I - S₀ * w ≤ 3 / 2 * (cap - 1 / 2))
-    (nonunit : p = 3 → x ≠ 0 → 0 < ν.v x → Nonempty (FarChart R x cap)) : Tests R f x cap
+                3 ≤ m → ∃ k, (FlagBasis.target false k).Eligible R U zeta (1 / 2) (m - 3 / 2) (m - 5 / 2))
+    (nonunit : p = 3 → x ≠ 0 → 0 < ν.v x → ∃ F, F.U = U ∧ F.zeta = zeta) : Tests R f x cap
 structure Twelve.Paper.FarChart {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} (R : Rules p ν J) (x : K)
-  (cap : ℝ) : Type
+  (cap : ℝ) : Type 1
 number of parameters: 9
 fields:
   Twelve.Paper.FarChart.U : K
@@ -144,21 +204,205 @@ fields:
   Twelve.Paper.FarChart.dU : K
   Twelve.Paper.FarChart.dz : K
   Twelve.Paper.FarChart.ds : K
+  Twelve.Paper.FarChart.positive : x ≠ 0 ∧ 0 < ν.v x
   Twelve.Paper.FarChart.hu : self.U ^ 3 = x
   Twelve.Paper.FarChart.hz : self.zeta ^ 2 + self.zeta + 1 = 0
   Twelve.Paper.FarChart.hs : self.s * (1 - self.U) = self.zeta - self.zeta ^ 2 * self.U
   Twelve.Paper.FarChart.iu : R.A.bracket self.U self.dU ∈ R.A.I
   Twelve.Paper.FarChart.iz : R.A.bracket self.zeta self.dz ∈ R.A.I
   Twelve.Paper.FarChart.isInt : R.A.bracket self.s self.ds ∈ R.A.I
-  Twelve.Paper.FarChart.pair : ∀ (l : ℝ),
-      0 ≤ l → ν.Deep self.ds (-l) → 1 / 4 * min 0 ((2 - 4 * l) / 3) - 5 / 12 * l ≤ 3 / 2 * cap
+  Twelve.Paper.FarChart.slotsFor : (FlagBasis.target false 2).Coordinates ν self.U self.zeta self.s (1 - self.U) 0 0 →
+      Paired.Input (Paired.loss ν self.ds) cap
 constructor:
   Twelve.Paper.FarChart.mk {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} {R : Rules p ν J} {x : K}
-    {cap : ℝ} (U zeta s dU dz ds : K) (hu : U ^ 3 = x) (hz : zeta ^ 2 + zeta + 1 = 0)
+    {cap : ℝ} (U zeta s dU dz ds : K) (positive : x ≠ 0 ∧ 0 < ν.v x) (hu : U ^ 3 = x) (hz : zeta ^ 2 + zeta + 1 = 0)
     (hs : s * (1 - U) = zeta - zeta ^ 2 * U) (iu : R.A.bracket U dU ∈ R.A.I) (iz : R.A.bracket zeta dz ∈ R.A.I)
     (isInt : R.A.bracket s ds ∈ R.A.I)
-    (pair : ∀ (l : ℝ), 0 ≤ l → ν.Deep ds (-l) → 1 / 4 * min 0 ((2 - 4 * l) / 3) - 5 / 12 * l ≤ 3 / 2 * cap) :
+    (slotsFor : (FlagBasis.target false 2).Coordinates ν U zeta s (1 - U) 0 0 → Paired.Input (Paired.loss ν ds) cap) :
     FarChart R x cap
+structure Twelve.Paired.Model (r : ℝ) : Type 1
+number of parameters: 1
+fields:
+  Twelve.Paired.Model.W : Type
+  Twelve.Paired.Model.F : Type
+  Twelve.Paired.Model.ringW : CommRing self.W
+  Twelve.Paired.Model.domainW : IsDomain self.W
+  Twelve.Paired.Model.fieldF : Field self.F
+  Twelve.Paired.Model.ν : LocalOrder self.F
+  Twelve.Paired.Model.θ : self.W →+* self.F
+  Twelve.Paired.Model.φ : self.W →+* self.W
+  Twelve.Paired.Model.ξ : self.W
+  Twelve.Paired.Model.π : self.W
+  Twelve.Paired.Model.a : self.W
+  Twelve.Paired.Model.D : self.F
+  Twelve.Paired.Model.br : self.F → self.W
+  Twelve.Paired.Model.integral : ∀ (z : self.W), self.ν.Deep (self.θ z) 0
+  Twelve.Paired.Model.ξ_ne : self.ξ ≠ 0
+  Twelve.Paired.Model.ξ_zero : self.θ self.ξ = 0
+  Twelve.Paired.Model.kernel : ∀ (z : self.W), self.θ z = 0 → self.ξ ∣ z
+  Twelve.Paired.Model.π_order : self.ν.Holds (self.θ self.π) 1
+  Twelve.Paired.Model.φξ : self.φ self.ξ = self.π - self.π ^ 3 + self.ξ
+  Twelve.Paired.Model.br_eval : ∀ (z : self.F), self.ν.Deep z 0 → self.θ (self.br z) = z
+  Twelve.Paired.Model.br_cube : ∀ (z : self.F), self.ν.Deep z 0 → self.θ (self.φ (self.br z)) = z ^ 3
+  Twelve.Paired.Model.br_dvd : ∀ (z : self.F), z ≠ 0 → 1 ≤ 3 * self.ν.v z → self.π ∣ self.φ (self.br z)
+  Twelve.Paired.Model.loss_eq : Paired.loss self.ν self.D = r
+constructor:
+  Twelve.Paired.Model.mk {r : ℝ} (W F : Type) [ringW : CommRing W] [domainW : IsDomain W] [fieldF : Field F]
+    (ν : LocalOrder F) (θ : W →+* F) (φ : W →+* W) (ξ π a : W) (D : F) (br : F → W)
+    (integral : ∀ (z : W), ν.Deep (θ z) 0) (ξ_ne : ξ ≠ 0) (ξ_zero : θ ξ = 0) (kernel : ∀ (z : W), θ z = 0 → ξ ∣ z)
+    (π_order : ν.Holds (θ π) 1) (φξ : φ ξ = π - π ^ 3 + ξ) (br_eval : ∀ (z : F), ν.Deep z 0 → θ (br z) = z)
+    (br_cube : ∀ (z : F), ν.Deep z 0 → θ (φ (br z)) = z ^ 3) (br_dvd : ∀ (z : F), z ≠ 0 → 1 ≤ 3 * ν.v z → π ∣ φ (br z))
+    (loss_eq : Paired.loss ν D = r) : Paired.Model r
+def Twelve.Paired.Model.Bounds : {r : ℝ} → Paired.Model r → ℝ → ℝ → Prop :=
+fun {r} M u v =>
+  ∀ (y z : M.W),
+    M.θ y + M.D * M.θ z = 0 →
+      M.ν.Deep (M.θ (M.raw y z)) u ∧ ∀ (q : M.W), M.raw y z = M.ξ * q → M.ν.Deep (M.θ q + M.D * M.θ (M.φ z)) v
+def Twelve.Paired.trial : ℝ → ℝ → ℝ → ℝ :=
+fun r u v => 1 / 4 * (-r + (u + v) / 3) - 5 / 12 * r
+structure Twelve.Paired.Input (r cap : ℝ) : Type 1
+number of parameters: 2
+fields:
+  Twelve.Paired.Input.M : Paired.Model r
+  Twelve.Paired.Input.integrate : ∀ (u v L U S R : ℝ),
+      self.M.Bounds u v →
+        WeightedIntegral (fun x => -r) 1 (4 / 3) L →
+          WeightedIntegral (fun x => u + v) 3 4 U →
+            WeightedIntegral (fun x => -r) (4 / 3) 3 S → WeightedIntegral (fun x => 2) 1 4 R → L + U + S ≤ R * cap
+constructor:
+  Twelve.Paired.Input.mk {r cap : ℝ} (M : Paired.Model r)
+    (integrate :
+      ∀ (u v L U S R : ℝ),
+        M.Bounds u v →
+          WeightedIntegral (fun x => -r) 1 (4 / 3) L →
+            WeightedIntegral (fun x => u + v) 3 4 U →
+              WeightedIntegral (fun x => -r) (4 / 3) 3 S → WeightedIntegral (fun x => 2) 1 4 R → L + U + S ≤ R * cap) :
+    Paired.Input r cap
+def Twelve.Paired.truncated : ℝ → ℝ :=
+fun r => Paired.trial r (min 1 (3 * r)) (min 0 (-r + min 1 (3 * r))) / (3 / 2)
+Twelve.Paired.Model.frobenius {r : ℝ} (M : Paired.Model r) (z : M.W) (hz : M.ν.Deep (M.θ z) r) :
+  M.ν.Deep (M.θ (M.φ z)) (min 1 (3 * r))
+'Twelve.Paired.Model.frobenius' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.Model.coarse {r : ℝ} (M : Paired.Model r) : M.Bounds (min 1 (3 * r)) (min 0 (-r + min 1 (3 * r)))
+'Twelve.Paired.Model.coarse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.Model.retained_factor {r : ℝ} (M : Paired.Model r) (E q : M.W) (hπ : M.π ∣ E) (he : E = M.ξ * q) : M.π ∣ q
+'Twelve.Paired.Model.retained_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.masses (r u v : ℝ) :
+  WeightedIntegral (fun x => -r) 1 (4 / 3) (-r / 4) ∧
+    WeightedIntegral (fun x => u + v) 3 4 ((u + v) / 12) ∧
+      WeightedIntegral (fun x => -r) (4 / 3) 3 (-5 * r / 12) ∧ WeightedIntegral (fun x => 2) 1 4 (3 / 2)
+'Twelve.Paired.masses' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.Input.score {r cap u v : ℝ} (I : Paired.Input r cap) (h : I.M.Bounds u v) :
+  Paired.trial r u v ≤ 3 / 2 * cap
+'Twelve.Paired.Input.score' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.Model.retained {r : ℝ} (M : Paired.Model r) (E q : M.W) (hπ : M.π ∣ E) (he : E = M.ξ * q) :
+  M.ν.Deep (M.θ q) 1
+'Twelve.Paired.Model.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.Model.second {r : ℝ} (M : Paired.Model r) (hr : 1 / 3 < r) (y z q : M.W) (hk : M.θ y + M.D * M.θ z = 0)
+  (hq : M.raw y z = M.ξ * q) : M.ν.Deep (M.θ q + M.D * M.θ (M.φ z)) (min (3 * r - 1) (1 - r))
+'Twelve.Paired.Model.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.Model.small {r : ℝ} (M : Paired.Model r) (hr : r ≤ 1 / 3) : M.Bounds (3 * r) 0
+'Twelve.Paired.Model.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.Model.large {r : ℝ} (M : Paired.Model r) (hr : 1 / 3 < r) : M.Bounds 1 (min (3 * r - 1) (1 - r))
+'Twelve.Paired.Model.large' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.Input.bound {r cap l : ℝ} (I : Paired.Input r cap) (hr : r ≤ l) : joint l ≤ cap
+'Twelve.Paired.Input.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.gain_formula {r : ℝ} (hr : 0 ≤ r) : joint r - Paired.truncated r = max 0 (min (3 * r - 1) (1 - r)) / 18
+'Twelve.Paired.gain_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.gain_max {r : ℝ} (hr : 0 ≤ r) :
+  joint r - Paired.truncated r ≤ 1 / 36 ∧ (joint r - Paired.truncated r = 1 / 36 ↔ r = 1 / 2)
+'Twelve.Paired.gain_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.gain_pos {r : ℝ} (hr : 0 ≤ r) : Paired.truncated r < joint r ↔ 1 / 3 < r ∧ r < 1
+'Twelve.Paired.gain_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.at_half :
+  Paired.truncated (1 / 2) = -1 / 6 ∧
+    Paired.pairBound (1 / 2) = 0 ∧ joint (1 / 2) = -5 / 36 ∧ joint (1 / 2) - Paired.truncated (1 / 2) = 1 / 36
+'Twelve.Paired.at_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.actual_calls :
+  joint 1 = -7 / 18 ∧ joint (7 / 6) = -17 / 36 ∧ joint 1 = Paired.truncated 1 ∧ joint (7 / 6) = Paired.truncated (7 / 6)
+'Twelve.Paired.actual_calls' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FlagBasis.Coordinates.common {K : Type} [Field K] {ν : LocalOrder K} {B : FlagBasis} {U ζ s scale : K}
+  {e t : ℝ} (C : B.Coordinates ν U ζ s scale e t) (ht : 0 ≤ t) : FlagBasis.Common ν U ζ e
+'Twelve.Paper.FlagBasis.Coordinates.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FlagBasis.Eligible.common {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} {p : ℕ} {B : FlagBasis}
+  {R : Rules p ν J} {U ζ : K} {e t d : ℝ} (H : B.Eligible R U ζ e t d) (ht : 0 ≤ t) : FlagBasis.Common ν U ζ e
+'Twelve.Paper.FlagBasis.Eligible.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FlagBasis.depth_iff {K : Type} [Field K] {ν : LocalOrder K} {s l L : K} {t d : ℝ} (hs : ν.Deep s t)
+  (err : ν.Deep (L - l) 0) (hd : d ≤ t) : ν.Deep (s * l) d ↔ ν.Deep (s * L) d
+'Twelve.Paper.FlagBasis.depth_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FlagBasis.target_norm (j : Bool) (k : Fin 3) : (FlagBasis.target j k).normForm = if j = true then 3 else 1
+'Twelve.Paper.FlagBasis.target_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FlagBasis.target_height (j : Bool) (k : Fin 3) : (FlagBasis.target j k).height = flagPrice j
+'Twelve.Paper.FlagBasis.target_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FlagBasis.standard {K : Type} [Field K] {ν : LocalOrder K} {U ζ x s : K} (hx : x ≠ 0) (ht : 0 < ν.v x)
+  (hu : U ^ 3 = x) (hz : ζ ^ 2 + ζ + 1 = 0) (hs : s * (1 - U) = ζ - ζ ^ 2 * U) :
+  (FlagBasis.target false 2).Coordinates ν U ζ s (1 - U) 0 0
+'Twelve.Paper.FlagBasis.standard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.Tests.from_chart {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} {f : Form}
+  {R : Rules p ν J} {x : K} {cap : ℝ} (t : Tests R f x cap) {j : Bool} {e c d w I : ℝ}
+  (h : ∃ k, (FlagBasis.target j k).Eligible R t.U t.zeta e c d) (hc : 0 ≤ c) (hd : d ≤ c) (hw : 0 ≤ w)
+  (hi : WeightedIntegral (envelope c d w) 1 4 I) : I - flagPrice j * w ≤ 3 / 2 * (cap - e)
+'Twelve.Paper.Tests.from_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.Tests.zero {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} {f : Form} {R : Rules p ν J}
+  {x : K} {cap : ℝ} (t : Tests R f x cap) (h : ∃ k, (FlagBasis.target false k).Eligible R t.U t.zeta 0 0 0) : 0 ≤ cap
+'Twelve.Paper.Tests.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FarChart.slots {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} {R : Rules p ν J} {x : K}
+  {cap : ℝ} (F : FarChart R x cap) : Paired.Input (Paired.loss ν F.ds) cap
+'Twelve.Paper.FarChart.slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FarChart.actual {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} {R : Rules p ν J} {x : K}
+  {cap : ℝ} (F : FarChart R x cap) : joint (Paired.loss ν F.ds) ≤ cap
+'Twelve.Paper.FarChart.actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FarChart.loss_le_of_integral {p : ℕ} {K J : Type} [Field K] [CharZero K] [CommRing J] {ν : LocalOrder K}
+  {R : Rules p ν J} {x : K} {cap : ℝ} (F : FarChart R x cap) {t : ℝ} (hp : p = 3) (hx : ν.Holds x t)
+  (hd : ∃ dx, R.A.bracket x dx ∈ R.A.I ∧ ν.Deep dx 0) : Paired.loss ν F.ds ≤ 1 / 2 + 2 * t / 3
+'Twelve.Paper.FarChart.loss_le_of_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.FarChart.bound_of_integral {p : ℕ} {K J : Type} [Field K] [CharZero K] [CommRing J] {ν : LocalOrder K}
+  {R : Rules p ν J} {x : K} {cap : ℝ} (F : FarChart R x cap) {t : ℝ} (hp : p = 3) (hx : ν.Holds x t)
+  (hd : ∃ dx, R.A.bracket x dx ∈ R.A.I ∧ ν.Deep dx 0) : joint (1 / 2 + 2 * t / 3) ≤ cap
+'Twelve.Paper.FarChart.bound_of_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paired.Model.decompose {r : ℝ} (M : Paired.Model r) (hr : 1 / 3 < r) (y z : M.W) (hk : M.θ y + M.D * M.θ z = 0) :
+  ∃ H Z, M.π ∣ H ∧ M.ν.Holds (M.θ H) (3 * r) ∧ M.φ z = -(H * M.φ y) + M.φ M.ξ * Z
+'Twelve.Paired.Model.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeAudit.independent_caps {ι : Type} [Fintype ι] (S : ι → Set ℝ) (w : ι → ℝ) (C : ℝ)
+  (nonempty : ∀ (i : ι), (S i).Nonempty) (pos : ∀ (i : ι), 0 < w i)
+  (point : ∀ (t : ι → ℝ), (∀ (i : ι), t i ∈ S i) → ∑ i, w i * t i ≤ C) :
+  (∀ (i : ι), BddAbove (S i)) ∧ (∀ (i : ι), ∀ t ∈ S i, t ≤ sSup (S i)) ∧ ∑ i, w i * sSup (S i) ≤ C
+'BridgeAudit.independent_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeAudit.from_trials {r cap : ℝ} (M : Paired.Model r)
+  (h : ∀ (u v : ℝ), M.Bounds u v → Paired.trial r u v / (3 / 2) ≤ cap) : Paired.Input r cap
+'BridgeAudit.from_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeAudit.numerical_separation : joint (4 / 3) = -5 / 9 ∧ joint (5 / 6) = -11 / 36 ∧ joint (4 / 3) < joint (5 / 6)
+'BridgeAudit.numerical_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeAudit.sixth_root {K J : Type} [Field K] [CharZero K] [CommRing J] {ν : LocalOrder K} (C : Coefficients 3 ν J)
+  {U : K} (h : U ^ 6 = 3) (h3 : ν.Holds (C.L 3) (-1)) :
+  ν.Holds (U ^ 3) (1 / 2) ∧
+    ν.Holds (U ^ 3 * (3 * C.L U)) (-1 / 2) ∧
+      ν.Holds U (1 / 6) ∧ ν.Holds (U * C.L U) (-11 / 6) ∧ ¬∃ dx, C.A.bracket (U ^ 3) dx ∈ C.A.I ∧ ν.Deep dx 0
+'BridgeAudit.sixth_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeAudit.chart_exact {K J : Type} [Field K] [CharZero K] [CommRing J] {ν : LocalOrder K} (A : Jet ν J)
+  {U ζ s dU dz ds : K} (h3 : ν.v 3 = 1) (hu : ν.Holds U (1 / 6)) (hd : ν.Holds dU (-11 / 6)) (hz : ζ ^ 2 + ζ + 1 = 0)
+  (hs : s * (1 - U) = ζ - ζ ^ 2 * U) (iu : A.bracket U dU ∈ A.I) (iz : A.bracket ζ dz ∈ A.I)
+  (isb : A.bracket s ds ∈ A.I) : ν.Holds ds (-4 / 3) ∧ Paired.loss ν ds > 1 / 2 + 2 * (1 / 2) / 3
+'BridgeAudit.chart_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeAudit.high_loss_optimal {r : ℝ} (M : Paired.Model r) (hr : 1 < r)
+  (onto : ∀ (t : M.F), M.ν.Deep t 0 → ∃ y, M.θ (M.φ y) = t) {u v : ℝ} (bounds : M.Bounds u v) : u ≤ 1 ∧ v ≤ 1 - r
+'BridgeAudit.high_loss_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeAudit.wrong_trial {r : ℝ} (M : Paired.Model r) (hr : r = 4 / 3)
+  (onto : ∀ (t : M.F), M.ν.Deep t 0 → ∃ y, M.θ (M.φ y) = t) {u v : ℝ} (bounds : M.Bounds u v) :
+  Paired.trial r u v / (3 / 2) ≤ -5 / 9 ∧ -5 / 9 < joint (5 / 6)
+'BridgeAudit.wrong_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+BridgeAudit.far_boundary {K J : Type} [Field K] [CharZero K] [CommRing J] {ν : LocalOrder K} (C : Coefficients 3 ν J)
+  {x : K} {cap : ℝ} (h3 : ν.Holds (C.L 3) (-1)) (hx : x ^ 2 = 3) (F : FarChart C.rules x cap) :
+  ν.Holds x (1 / 2) ∧
+    (¬∃ dx, C.A.bracket x dx ∈ C.A.I ∧ ν.Deep dx 0) ∧
+      Paired.loss ν F.ds = 4 / 3 ∧
+        ((∀ (t : F.slots.M.F), F.slots.M.ν.Deep t 0 → ∃ y, F.slots.M.θ (F.slots.M.φ y) = t) →
+          ∀ (u v : ℝ),
+            F.slots.M.Bounds u v → Paired.trial (Paired.loss ν F.ds) u v / (3 / 2) ≤ -5 / 9 ∧ -5 / 9 < joint (5 / 6))
+'BridgeAudit.far_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Twelve.Paper.Tests.bound {p : ℕ} {K J : Type} [Field K] [CharZero K] [CommRing J] {ν : LocalOrder K} {f : Form}
+  {R : Rules p ν J} {x : K} {z cap : ℝ} (t : Tests R f x cap) (e : Earn R f x z) : z ≤ cap
+'Twelve.Paper.Tests.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 structure Twelve.Paper.Place (p : ℕ) (f : Form) : Type 1
 number of parameters: 2
 fields:
@@ -175,12 +419,12 @@ fields:
   Twelve.Paper.Place.sum : ∑ i, self.roots i = -↑f.a
   Twelve.Paper.Place.reindex : Equiv.Perm Marks
   Twelve.Paper.Place.cap : Marks → ℝ
-  Twelve.Paper.Place.tests : ∀ (i : Marks), Tests self.coeff.rules f (self.roots (self.reindex i).1) (self.cap i)
+  Twelve.Paper.Place.tests : (i : Marks) → Tests self.coeff.rules f (self.roots (self.reindex i).1) (self.cap i)
 constructor:
   Twelve.Paper.Place.mk {p : ℕ} {f : Form} (F D : Type) [fieldF : Field F] [charF : CharZero F] [ringD : CommRing D]
     (ord : LocalOrder F) (coeff : Coefficients p ord D) (roots : Fin 4 → F) (inj : Function.Injective roots)
     (vanishes : ∀ (i : Fin 4), f.eval (roots i) = 0) (sum : ∑ i, roots i = -↑f.a) (reindex : Equiv.Perm Marks)
-    (cap : Marks → ℝ) (tests : ∀ (i : Marks), Tests coeff.rules f (roots (reindex i).1) (cap i)) : Place p f
+    (cap : Marks → ℝ) (tests : (i : Marks) → Tests coeff.rules f (roots (reindex i).1) (cap i)) : Place p f
 def Twelve.Paper.QuarticComparison : Prop :=
 ∀ (f : Form) (u : Fin 4 → ℂ),
   (Function.Injective fun i => u i ^ 3) →
@@ -222,3 +466,35 @@ Twelve.Paper.no_pair (P : PointwiseInput) : ¬∃ n, 0 < n ∧ CubeFull n ∧ Cu
 'Twelve.finiteCheck_native' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
 'Twelve.Paper.prime_exponent' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
 'Twelve.Paper.no_pair' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+Checked proof reference Twelve.Paper.no_pair → Twelve.Paper.no_adjacent
+Checked proof reference Twelve.Paper.no_adjacent → Twelve.Paper.prime_exponent
+Checked proof reference Twelve.Paper.prime_exponent → Twelve.Paper.reduction_pointwise
+Checked proof reference Twelve.Paper.reduction_pointwise → Twelve.Paper.quartic_of_pointwise
+Checked proof reference Twelve.Paper.quartic_of_pointwise → Twelve.Paper.Places.bound
+Checked proof reference Twelve.Paper.Places.bound → Twelve.Paper.Place.bound
+Checked proof reference Twelve.Paper.Place.bound → Twelve.Paper.Tests.bound
+Checked proof reference Twelve.Paper.Tests.bound → Twelve.Paper.Tests.from_chart
+Checked proof reference Twelve.Paper.Tests.bound → Twelve.Paper.Tests.zero
+Checked proof reference Twelve.Paper.Tests.zero → Twelve.Paper.Tests.from_chart
+Checked proof reference Twelve.Paper.Tests.from_chart → Twelve.Paper.FlagBasis.Eligible.common
+Checked proof reference Twelve.Paper.FlagBasis.Eligible.common → Twelve.Paper.FlagBasis.Coordinates.common
+Checked proof reference Twelve.Paper.FlagBasis.Coordinates.common → Twelve.Paper.FlagBasis.unimodular
+Checked proof reference Twelve.Paper.Tests.from_chart → Twelve.Paper.FlagBasis.target_height
+Checked proof reference Twelve.Paper.FlagBasis.target_height → Twelve.Paper.FlagBasis.target_norm
+Checked proof reference Twelve.Paper.Tests.bound → Twelve.Paper.FarChart.bound_of_integral
+Checked proof reference Twelve.Paper.FarChart.bound_of_integral → Twelve.Paper.FarChart.loss_le_of_integral
+Checked proof reference Twelve.Paper.FarChart.bound_of_integral → Twelve.Paper.FarChart.slots
+Checked proof reference Twelve.Paper.FarChart.bound_of_integral → Twelve.Paired.Input.bound
+Checked proof reference Twelve.Paper.FarChart.slots → Twelve.Paper.FarChart.slotsFor
+Checked proof reference Twelve.Paper.FarChart.slots → Twelve.Paper.FarChart.slots._proof_2
+Checked proof reference Twelve.Paper.FarChart.slots._proof_2 → Twelve.Paper.FlagBasis.standard
+Checked proof reference Twelve.Paper.FarChart.loss_le_of_integral → Twelve.Jet.chart_from_x
+Checked proof reference Twelve.Paired.Model.second → Twelve.Paired.Model.decompose
+Checked proof reference Twelve.Paired.Model.second → Twelve.Paired.Model.frobenius
+Checked proof reference Twelve.Paired.Input.bound → Twelve.Paired.Model.small
+Checked proof reference Twelve.Paired.Input.bound → Twelve.Paired.Model.large
+Checked proof reference Twelve.Paired.Model.large → Twelve.Paired.Model.second
+Checked proof reference Twelve.Paired.Model.second → Twelve.Paired.Model.retained
+Checked proof reference Twelve.Paired.Model.retained → Twelve.Paired.Model.retained_factor
+Checked proof reference Twelve.Paired.Input.bound → Twelve.Paired.Input.score
+Checked proof reference Twelve.Paired.Input.score → Twelve.Paired.masses

@@ -1,4 +1,5 @@
-import Twelve.Representatives
+import Twelve.IntegralFlags
+import Twelve.Paired
 
 /-!
 Relate the quartic comparison to individual nonrational marks.
@@ -11,8 +12,8 @@ open Finset Real
 variable {p : ℕ} {K J : Type} [Field K] [CharZero K] [CommRing J]
   {ν : LocalOrder K} {f : Form}
 
-/-- First-order input for the integral chart with v(U)>0.
-The paired estimate is stated before division by the total mass. -/
+/-- The standard chart exists at any positive-order root. The spectral
+rule takes the certified identity basis at the actual loss of ds. -/
 structure FarChart (R : Rules p ν J) (x : K) (cap : ℝ) where
   U : K
   zeta : K
@@ -20,55 +21,118 @@ structure FarChart (R : Rules p ν J) (x : K) (cap : ℝ) where
   dU : K
   dz : K
   ds : K
+  positive : x ≠ 0 ∧ 0 < ν.v x
   hu : U^3 = x
   hz : zeta^2 + zeta + 1 = 0
   hs : s*(1-U) = zeta-zeta^2*U
   iu : R.A.bracket U dU ∈ R.A.I
   iz : R.A.bracket zeta dz ∈ R.A.I
   isInt : R.A.bracket s ds ∈ R.A.I
-  pair : ∀ l : ℝ, 0 ≤ l → ν.Deep ds (-l) →
-    1/4 * min 0 ((2-4*l)/3) - 5/12*l ≤ 3/2*cap
+  slotsFor : (FlagBasis.target false 2).Coordinates ν U zeta s (1-U) 0 0 →
+    Paired.Input (Paired.loss ν ds) cap
 
-/-- Local consequences of the two-layer tests and the coordinate changes.
-'cap' includes the finite common-factor correction. -/
-structure Tests (R : Rules p ν J) (f : Form) (x : K) (cap : ℝ) : Prop where
-  unramified : p ≠ 3 → ν.Holds x 0 → ν.Holds (f.slope x) 0 → 0 ≤ cap
+namespace FarChart
+variable {R : Rules p ν J} {x : K} {cap : ℝ} (F : FarChart R x cap)
+
+/-- Construct the input for the actual loss without any derivative bound on x. -/
+def slots : Paired.Input (Paired.loss ν F.ds) cap :=
+  F.slotsFor (FlagBasis.standard F.positive.1 F.positive.2 F.hu F.hz F.hs)
+
+omit [CharZero K] in
+theorem actual : joint (Paired.loss ν F.ds) ≤ cap :=
+  F.slots.bound le_rfl
+
+/-- The numerical substitution has a separate integrality hypothesis.
+The example x²=3 in BridgeAudit tests precisely this distinction. -/
+theorem loss_le_of_integral {t : ℝ} (hp : p = 3) (hx : ν.Holds x t)
+    (hd : ∃ dx, R.A.bracket x dx ∈ R.A.I ∧ ν.Deep dx 0) :
+    Paired.loss ν F.ds ≤ 1/2 + 2*t/3 := by
+  obtain ⟨dx,ix,dd⟩ := hd
+  have h3 : ν.v 3 = 1 := by rw [R.v3,if_pos hp]
+  have ht : 0 < t := hx.2 ▸ F.positive.2
+  have h := R.A.chart_from_x h3 F.hz F.iz F.hu hx ht ix dd F.iu F.hs F.isInt
+  rw [show (-1:ℝ)/2-2*t/3 = -(1/2+2*t/3) by ring] at h
+  exact Paired.loss_le (by linarith) h
+
+include F in
+theorem bound_of_integral {t : ℝ} (hp : p = 3) (hx : ν.Holds x t)
+    (hd : ∃ dx, R.A.bracket x dx ∈ R.A.I ∧ ν.Deep dx 0) :
+    joint (1/2+2*t/3) ≤ cap :=
+  F.slots.bound (F.loss_le_of_integral hp hx hd)
+end FarChart
+
+/-- One mark per test bundle. The choice of center is existential.
+The isolated spectral inequality takes one of six integer flag bases
+and the same weight throughout [1,4). The common factor is counted once. -/
+structure Tests (R : Rules p ν J) (f : Form) (x : K) (cap : ℝ) where
+  U : K
+  zeta : K
+  hu : U^3 = x
+  hz : zeta^2 + zeta + 1 = 0
+  isolated : ∀ (j : Bool) (k : Fin 3) e c d w I,
+    (FlagBasis.target j k).Eligible R U zeta e c d → FlagBasis.Common ν U zeta e →
+    0 ≤ c → d ≤ c → 0 ≤ w → WeightedIntegral (envelope c d w) 1 4 I →
+    I - (FlagBasis.target j k).height*w ≤ 3/2*(cap-e)
+  unramified : p ≠ 3 → ν.Holds x 0 → ν.Holds (f.slope x) 0 →
+    ∃ k, (FlagBasis.target false k).Eligible R U zeta 0 0 0
   integral : ∀ j, p ≠ 3 → ν.Holds (signed j x) 0 → ν.Holds (signed j x-1) 0 →
-    (∃ l, R.valid (signed j x-1) l ∧ ν.Deep l 0) → 0 ≤ cap
-  signedUnit : ∀ j c d w I, p ≠ 3 → ν.Holds (signed j x) 0 →
+    (∃ l, R.valid (signed j x-1) l ∧ ν.Deep l 0) →
+    ∃ k, (FlagBasis.target false k).Eligible R U zeta 0 0 0
+  signedUnit : ∀ j c d, p ≠ 3 → ν.Holds (signed j x) 0 →
     ν.Holds (signed j x-1) c →
     (∃ l, R.valid (signed j x-1) l ∧ ν.Deep l (d-c)) →
-    0 < c → d ≤ c → 0 < w → WeightedIntegral (envelope c d w) 1 4 I →
-    I - flagPrice j*w ≤ 3/2*cap
-  short : ∀ m w I, p = 3 → ν.Holds x 0 → ν.Holds (f.slope x) 0 →
-    ν.Holds (x-1) m → 3 ≤ m → 0 < w →
-    WeightedIntegral (envelope (m-3/2) (m-5/2) w) 1 4 I →
-    I - S₀*w ≤ 3/2*(cap-1/2)
-  nonunit : p = 3 → x ≠ 0 → 0 < ν.v x → Nonempty (FarChart R x cap)
+    0 < c → d ≤ c →
+    ∃ k, (FlagBasis.target j k).Eligible R U zeta 0 c d
+  short : ∀ m, p = 3 → ν.Holds x 0 → ν.Holds (f.slope x) 0 →
+    ν.Holds (x-1) m → 3 ≤ m →
+    ∃ k, (FlagBasis.target false k).Eligible R U zeta (1/2) (m-3/2) (m-5/2)
+  nonunit : p = 3 → x ≠ 0 → 0 < ν.v x →
+    ∃ F : FarChart R x cap, F.U = U ∧ F.zeta = zeta
+
+omit [CharZero K] in
+theorem Tests.from_chart {R : Rules p ν J} {x : K} {cap : ℝ}
+    (t : Tests R f x cap) {j : Bool} {e c d w I : ℝ}
+    (h : ∃ k, (FlagBasis.target j k).Eligible R t.U t.zeta e c d)
+    (hc : 0 ≤ c) (hd : d ≤ c) (hw : 0 ≤ w)
+    (hi : WeightedIntegral (envelope c d w) 1 4 I) :
+    I - flagPrice j*w ≤ 3/2*(cap-e) := by
+  obtain ⟨k,hk⟩ := h
+  have h' := t.isolated j k _ _ _ _ _ hk (hk.common hc) hc hd hw hi
+  rw [FlagBasis.target_height] at h'
+  exact h'
+
+omit [CharZero K] in
+theorem Tests.zero {R : Rules p ν J} {x : K} {cap : ℝ}
+    (t : Tests R f x cap)
+    (h : ∃ k, (FlagBasis.target false k).Eligible R t.U t.zeta 0 0 0) :
+    0 ≤ cap := by
+  have hi : WeightedIntegral (envelope 0 0 0) 1 4 0 := by
+    have he : envelope 0 0 0 = fun _ => 0 := by funext y; simp [envelope]
+    rw [he]
+    simpa using Paired.interval 0 1 4
+  have h' := t.from_chart h le_rfl le_rfl le_rfl hi
+  linarith only [h']
 
 theorem Tests.bound {R : Rules p ν J} {x : K} {z cap : ℝ}
     (t : Tests R f x cap) (e : Earn R f x z) : z ≤ cap := by
   cases e with
-  | simple hp hx hs => exact t.unramified hp hx hs
-  | neutral j hp hx hu hd => exact t.integral j hp hx hu hd
+  | simple hp hx hs => exact t.zero (t.unramified hp hx hs)
+  | neutral j hp hx hu hd => exact t.zero (t.integral j hp hx hu hd)
   | flag j hp hx hc hd hw =>
     obtain ⟨a,b,c,d⟩ := hw
-    have h := t.signedUnit j _ _ _ _ hp hx hc hd (a.trans_le (b.trans c)) c a
-      (gain_integral (flagPrice j) a b c d)
+    have pos := a.trans_le (b.trans c)
+    have h := t.from_chart (t.signedUnit j _ _ hp hx hc hd pos c)
+      pos.le c a.le (gain_integral (flagPrice j) a b c d)
     linarith only [h]
   | near hp hx hs hc hm hw =>
     obtain ⟨a,b,c,d⟩ := hw
-    have h := t.short _ _ _ hp hx hs hc hm a (gain_integral S₀ a b c d)
+    have h := t.from_chart (t.short _ hp hx hs hc hm)
+      (by linarith) c a.le (gain_integral S₀ a b c d)
+    change _ - S₀ * _ ≤ _ at h
     linarith only [h]
   | @far d hp hx ht hd =>
-    obtain ⟨dx,ix,dd⟩ := hd
-    obtain ⟨F⟩ := t.nonunit hp hx.1 (hx.2.symm ▸ ht)
-    have h3 : ν.v 3 = 1 := by rw [R.v3, if_pos hp]
-    have h := R.A.chart_from_x h3 F.hz F.iz F.hu hx ht ix dd F.iu F.hs F.isInt
-    rw [show (-1:ℝ)/2-2*d/3 = -(1/2+2*d/3) by ring] at h
-    have h' := F.pair _ (by linarith) h
-    unfold joint
-    exact (div_le_iff₀ (by norm_num : (0:ℝ)<3/2)).mpr (by linarith only [h'])
+    obtain ⟨F,_,_⟩ := t.nonunit hp hx.1 (hx.2.symm ▸ ht)
+    exact F.bound_of_integral hp hx hd
 
 /-- One place in a common splitting field. Indexing of the four local
 roots can differ at every place. -/
