@@ -1,0 +1,98 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=16pt,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,fontspec,booktabs,xcolor,fancyhdr}
+\usepackage[unicode,pdftitle={连续双 3-full 问题审阅说明},hidelinks]{hyperref}
+\setmainfont{Noto Serif CJK SC}
+\setsansfont{Noto Sans CJK SC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\setlength{\emergencystretch}{3em}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\baselinestretch}{1.12}
+\definecolor{ink}{HTML}{133955}\definecolor{accent}{HTML}{006F6A}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}审阅说明 \quad / \quad 十二次覆盖}
+\fancyhead[R]{\sffamily\small\color{accent}论文与 Lean 4 复核}
+\fancyfoot[L]{\sffamily\small\color{ink}以所引预印本为前提的证明稿 \quad · \quad 供独立复核}
+\fancyfoot[R]{\sffamily\thepage\ / 2}
+\newcommand{\head}[1]{\par{\Large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\subh}[1]{\par{\sffamily\bfseries\color{accent}#1}\par}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Dlog}{\mathcal D}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\refS}{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{\textcolor{accent}{[S]}}}
+\newcommand{\refB}{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026/paper.pdf}{\textcolor{accent}{[B]}}}
+\begin{document}
+\head{连续两个正整数能否同时为 3-full？}
+\subh{问题与结论}
+称正整数 $m$ 为 $3$-full，如果每个整除 $m$ 的素数 $p$ 都满足 $p^3\mid m$。例如 $72=2^3\cdot3^2$ 不满足，$216=2^3\cdot3^3$ 满足。按空条件，$1$ 也满足。
+
+\textbf{条件性定理。} 采用英文稿第 3 节列出的两份预印本结果，可推出
+\[
+  \boxed{\forall n\ge1,\quad\exists\,p\ {\rm prime},\quad
+  v_p\big(n(n+1)\big)\in\{1,2\}.}
+\]
+这里 $v_p$ 是素因子 $p$ 的指数。因相邻两数互素，该结论等价于不存在连续两个 $3$-full 正整数。这对应 埃尔德什 第 366 题的弱变体。原题只要求 $n$ 为 $2$-full、$n+1$ 为 $3$-full，仍在本稿范围之外。
+
+\subh{固定差为一如何进入证明}
+令 $M=n+1$，将两项排序成 $a,b$ 并使 $3\nmid b$。取 $\sigma=a-b=\pm1$。考虑
+\[
+  x=U^3,\qquad \frac{(x-1)(x+3)^3}{(x+1)(x-3)^3}=\frac ab.
+\]
+由于 $a,b$ 只差一，消去分母后便得到首一整系数方程
+\[
+ x^4-\sigma(16M-8)x^3+18x^2-27=0.
+\]
+四个根各给出三个立方根。对这十二个点应用 \refS\ 定理 3.3 并取平均。借助 \refB\ 的局部估计，分子、分母分别贡献至少 $0.0682\log a$、$0.0318\log b$，在 $3$ 处还须扣去至多 $(7/18)\log3$。无穷处平均高度的主项为 $(\log M)/12$。两边系数之差为
+\[
+           0.0682+0.0318-\frac1{12}=\frac1{60}.
+\]
+当 $M\ge2^{54}$ 时，合并常数得到 $(\log M)/60<0.615$，又有 $(\log M)/60\ge54\log2/60>0.623$，矛盾。这里没有另加显式 $abc$ 猜想。
+
+\subh{局部计算中的关键一步}
+若 $p\mid ab$，令 $A$ 为被 $p$ 整除的那一项，另一项为 $B$。当 $A=a$ 时取 $X=x$，否则取 $X=-x$。令 $Y=(X-1)/4$、$Z=Y+1$、$q=(A-B)A/16$，则 $YZ^3=qX^3$。在 $Y,Z$ 均为整元，$X,2Y-1$ 均为单位时，记 $\mathcal D$ 为一阶对数系数。把乘法关系与两个线性关系合并，得到模整元的同余
+\[
+ (2Y-1)^2\mathcal D Y\equiv XZ\mathcal D q .
+\]
+左侧系数为单位。这一步保留了 $Z$ 的赋值，无需在整误差同余中除以可能不是单位的 $Y$ 或 $Z$。
+
+\subh{有限区间的独立验证}
+在 $[1,2^{54}]$ 内，两种方法分别按素数幂和 $u^3v^4w^5$ 生成全部 $3$-full 数。两张去重排序表逐项相同，共 $1\,156\,359$ 个数，最小间距为 $3$。Lean 另用自然数运算验证相邻差不为一。大范围和小范围在同一端点衔接。
+
+\subh{建议先核对的两处}
+英文稿第 4 节用同一个局部恒等式处理普通素数和 $2$ 处的高指数。第 5 节处理 $3$ 处时，唯一满足 $v_3(x)=0$ 的分支的有限高度修正必须只算一次。附录 B 说明了预印本定理如何给出 Lean 使用的数学前提。
+\newpage
+\head{如何审阅 Lean 证明}
+\subh{先看主定理类型}
+以下定理位于 \texttt{Twelve/WithNative.lean} 的 \texttt{Twelve.Paper} 命名空间中。
+\[
+\begin{aligned}
+&\texttt{no\_pair}\ (P:\texttt{PointwiseInput})\\
+&\qquad:\quad\neg\,\exists\,n:\mathbb N,\quad 0<n\ \land\
+     \texttt{CubeFull}\ n\ \land\ \texttt{CubeFull}\ (n+1).
+\end{aligned}
+\]
+\texttt{PointwiseInput} 是一个显式前提，适用于任意满足非实性等条件的首一整系数四次多项式。它要求存在相容的局部赋值、一阶系数与测试数据，并对每个标记点给出谱高度上界。它没有假定本题特定的系数、指数分支和最终排除结论。论文在附录 B 里给出这个前提的数学推导。Lean 尚未从两篇预印本的基础理论构造该前提的证明项。
+
+\subh{代码与论文对照}
+\begin{tabular}{@{}p{.395\linewidth}p{.55\linewidth}@{}}
+\toprule
+入口（文件均在 \texttt{Twelve/}） & 复核重点\\
+\midrule
+\texttt{Average.lean}、\texttt{Pointwise.lean} & 展开 \texttt{PointwiseInput} 和 \texttt{Tests}。检查每个素数处允许不同的根排列，权重和为一。\\[4pt]
+\texttt{Representatives.lean} & 从对数系数模整元的乘法关系证明商的相容选择，再在平方零环内得到精确等式。\\[4pt]
+\texttt{ScoresOdd.lean}、\texttt{ScoresTwo.lean} & 在 $Y=(X-1)/4$ 下，关键系数为 $(2Y-1)^2$。另行处理偶数项指数恰为 $3$ 的情形。\\[4pt]
+\texttt{ScoresThree.lean} & 核对倒数代换 $T=3/x$ 和局部参数 $y=(x+3)/3$。所有涉及非单位的除法均需追踪误差。\\[4pt]
+\texttt{AllPlaces.lean}、\texttt{Conclusion.lean} & 证明支撑集之外可取零收益，汇总各素数的贡献，排除 $n+1\ge2^{54}$。\\[4pt]
+\texttt{Finite.lean}、\texttt{NativeCheck.lean} & 证明候选生成无遗漏并实际运行有限区间判定。\\
+\bottomrule
+\end{tabular}
+
+\subh{机器验证的范围}
+\texttt{reduction\_pointwise} 明列谱高度前提和有限证书。上界 $2^{54}$ 的证书用 \texttt{native\_decide} 计算，须额外信任 Lean 编译器和执行环境，审计会列出 \texttt{Lean.ofReduceBool}。较小区间 $2^{18}$ 另有纯内核验证。
+
+在工程目录运行 \texttt{bash verify.sh} 会重新编译并打印定理类型和公理依赖。审阅时需同时读两者。打印公理列表不会显示作为函数参数传入的数学前提。工程中的 \texttt{audit.txt} 保存完整输出。
+
+\subh{文献与适用范围}
+\refS\ 与 \refB\ 链接到英文稿所用的两个固定版本。本稿采用其定理作为外部结果，未声称独立验证预印本全文。署名、优先权与期刊格式留待投稿前确认。
+\end{document}

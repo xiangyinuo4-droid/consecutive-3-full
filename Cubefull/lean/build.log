@@ -1,0 +1,46 @@
+✔ [1742/1752] Built Twelve.Pi
+✔ [1747/1754] Built Twelve.Log
+✔ [1748/1754] Built Twelve.Arch
+✔ [1749/1845] Built Twelve.Cover
+✔ [1802/1845] Built Twelve.Euler
+✔ [1803/1845] Built Twelve.Table
+✔ [1806/1847] Built Twelve.Spectral
+✔ [1807/1847] Built Twelve.Finite
+✔ [1808/1847] Built Twelve.Phi
+✔ [1809/1847] Built Twelve.LocalOrders
+✔ [1810/1847] Built Twelve.Pieces
+✔ [1812/1847] Built Twelve.Orders
+ℹ [1813/1847] Built Twelve.KernelSample
+info: ././././Twelve/KernelSample.lean:21:0: 'Twelve.kernelCert18' depends on axioms: [propext, Quot.sound]
+info: ././././Twelve/KernelSample.lean:22:0: 'Twelve.no_pair_le_pow18' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1814/1847] Built Twelve.NativeCheck
+info: ././././Twelve/NativeCheck.lean:13:0: 'Twelve.finiteCheck_native' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+✔ [1815/1847] Built Twelve.Jets
+✔ [1817/1847] Built Twelve.Integral
+✔ [1818/1847] Built Twelve.Local
+✔ [1822/1847] Built Twelve.Scaling
+✔ [1823/1847] Built Twelve.ThreeJets
+✔ [1824/1847] Built Twelve.Weights
+✔ [1825/1847] Built Twelve.Reciprocal
+✔ [1826/1847] Built Twelve.Coordinates
+✔ [1827/1847] Built Twelve.Branches
+✔ [1828/1847] Built Twelve.Chart
+✔ [1829/1847] Built Twelve.Ordinary
+✔ [1830/1847] Built Twelve.EvenHigher
+✔ [1831/1847] Built Twelve.Radicals
+✔ [1832/1847] Built Twelve.Conjugates
+✔ [1833/1847] Built Twelve.Comparison
+✔ [1834/1847] Built Twelve.Reduction
+✔ [1835/1847] Built Twelve.Principle
+✔ [1836/1847] Built Twelve.Specialize
+✔ [1837/1847] Built Twelve.Representatives
+✔ [1838/1847] Built Twelve.ScoresThree
+✔ [1839/1847] Built Twelve.ScoresTwo
+✔ [1840/1847] Built Twelve.Pointwise
+✔ [1841/1847] Built Twelve.ScoresOdd
+✔ [1842/1847] Built Twelve.AllPlaces
+✔ [1843/1847] Built Twelve.Conclusion
+✔ [1844/1847] Built Twelve.Average
+✔ [1845/1847] Built Twelve
+✔ [1847/1847] Built Twelve.WithNative
+Build completed successfully.

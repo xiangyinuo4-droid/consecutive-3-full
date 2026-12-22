@@ -1,6 +1,22 @@
-# Erdős 364、366 与连续 3-full 整数的有限性
+# 连续两个 3-full 正整数与 Erdős 第 366 题
 
-**对充分大的正整数 $n$，以下三种情形都不可能出现。** 这里 $k$-full 指每个素因子的指数都至少为 $k$。
+## 双 3-full 变体的条件性排除 · 供独立审阅
+
+**若英文稿第 3 节列出的谱高度不等式与局部估计成立，则对每个正整数 $n$，存在素数 $p$ 使 $v_p(n(n+1))\in\{1,2\}$。** 因相邻整数互素，这等价于不存在连续两个 3-full 正整数。一个正整数为 3-full，指它的每个素因子都至少出现三次。1 也满足此定义。
+
+[A conditional exclusion of consecutive cubefull integers](Cubefull/paper/cubefull.pdf) · [中文审阅说明](Cubefull/paper/guide-zh.pdf) · [LaTeX](Cubefull/paper/cubefull.tex) · [Lean 代码](Cubefull/lean) · [独立复算](Cubefull/checks) · [审计记录](Cubefull/lean/audit.txt)
+
+[下载完整审阅包](https://github.com/xiangyinuo4-droid/consecutive-3-full/raw/refs/heads/main/Cubefull-review.zip) · [下载独立 Lean 工程](https://github.com/xiangyinuo4-droid/consecutive-3-full/raw/refs/heads/main/Cubefull-Lean.zip) · [复现步骤和文献版本](Cubefull/README.md) · [Left to Solve 变体题面](https://lefttosolve.com/p/Erdos366.erdos_366.variants.weaker)
+
+本稿用十二次有理映射把相邻条件引入高度比较。在上述前提下，若存在这样的整数对，则 $n+1<2^{54}$。两种独立的整数生成方法在 $[1,2^{54}]$ 内均得到 1,156,359 个 3-full 数，逐项相同，最小间距为 3。
+
+**形式化范围**　[主定理](Cubefull/lean/Twelve/WithNative.lean) `Twelve.Paper.no_pair` 有显式前提 [`PointwiseInput`](Cubefull/lean/Twelve/Average.lean)。附录 B 说明如何从两份预印本推导此前提，这一步尚未在 Lean 中证明。有限计算使用 `native_decide`，需要信任 Lean 编译器。请一并审阅定理类型和公理列表。
+
+The manuscript gives a conditional exclusion for the two-cubefull variant of Erdős 366. The Lean project verifies the implication from an explicit pointwise comparison hypothesis. The mixed 2-full / 3-full problem remains outside the scope of this result.
+
+## 早期工作 · Erdős 364、366 与双 3-full 的条件性有限性
+
+**采用本节的 abc 前提，对充分大的正整数 $n$，以下三种情形都不可能出现。** 这里 $k$-full 指每个素因子的指数都至少为 $k$。
 
 - **Erdős 364**　$n,n+1,n+2$ 均为 2-full。
 - **Erdős 366**　$n$ 为 2-full 且 $n+1$ 为 3-full。
@@ -89,7 +105,7 @@ $$
 \log(n+1)< H,\qquad n+1<e^H<3^H.
 $$
 
-按外部定理中常数的定义，$H=2^{\,2^{\,3\cdot 2^{9\,600\,000}}}$。这个界是显式的，但远不能用于实际穷举；它也不推出下文的统一常数 $K=100$。**连续 3-full 整数对的存在性仍未解决。**
+按外部定理中常数的定义，$H=2^{\,2^{\,3\cdot 2^{9\,600\,000}}}$。这个界是显式的，但远不能用于实际穷举；它也不推出下文的统一常数 $K=100$。单靠本节的有效 abc 界，仍不能排除全部连续 3-full 整数对。
 
 ## 邻数中指数恰为 1 的素因子
 

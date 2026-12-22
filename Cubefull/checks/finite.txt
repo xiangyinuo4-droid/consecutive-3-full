@@ -1,0 +1,7 @@
+inclusive bound = 18014398509481984
+prime count = 23000
+3-full count (includes 1) = 1156359
+first = 1, last = 18014398509481984
+two exact lists identical
+minimum gap = 3
+consecutive pairs = 0

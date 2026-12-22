@@ -1,0 +1,8 @@
+PASS: scaled signed identity and logarithmic elimination
+PASS: reciprocal at 3, scaled cubic at 2, spectral normalization
+PASS: map, derivative, sign reversal, local substitutions
+PASS: type 0 base > 12 rate, increment > 4 rate, even order 3 > 3 rate
+PASS: type 1 base > 12 rate, increment > 4 rate, even order 3 > 3 rate
+PASS: total loss at 3 <= 7/18
+PASS: Phi < -0.31891
+PASS: log(M)/60 < 0.615 < 0.623 < 54 log(2)/60 for a hypothetical M >= 2^54

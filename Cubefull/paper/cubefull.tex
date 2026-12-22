@@ -1,0 +1,747 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype}
+\usepackage[margin=29mm,headheight=14pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{xcolor}
+\definecolor{link}{HTML}{105660}
+\usepackage[unicode,colorlinks,allcolors=link,breaklinks=true,
+pdftitle={A conditional exclusion of consecutive cubefull integers},
+pdfsubject={A degree-twelve cover and a spectral height comparison}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\Dl}{\mathcal D}
+\newcommand{\gain}{\mathcal I}
+\newcommand{\avg}[1]{\overline{#1}}
+\newcommand{\Ainf}{A_{\rm inf}}
+\newcommand{\Hinf}{H_\infty}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\id}[1]{\texttt{#1}}
+\newcommand{\sh}{\tfrac12}
+\newcommand{\thd}{\tfrac13}
+\newcommand{\qtr}{\tfrac14}
+\newcommand{\repo}{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\begin{document}
+\title[Consecutive cubefull integers]{A conditional exclusion of\\ consecutive cubefull integers}
+\author{Anonymous manuscript for review}
+\date{}
+\subjclass[2020]{Primary 11D41, Secondary 11G50, 11Y50}
+\keywords{Cubefull integers, consecutive integers, spectral height, computer-assisted proof}
+\begin{abstract}
+We consider positive integers all of whose nonzero prime orders are at least three.
+Assuming the absolute spectral height inequality and local estimates specified below,
+we show that no two such integers are consecutive. A degree-twelve rational map
+produces simple and triple branches over each of zero and infinity.
+The simple branches yield a combined coefficient of $1/10$, while the mean
+archimedean height has coefficient $1/12$. An explicit calculation at $2$ and $3$
+then forces the larger integer below $2^{54}$. We give two reproducible integer
+checks of this interval. A Lean~4 development verifies the deduction from an
+explicit pointwise comparison hypothesis, including the local arithmetic and
+the finite check. The analytic input remains external to Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Write $v_p(m)$ for the exponent of the prime $p$ in a positive integer $m$.
+Call $m$ \emph{cubefull} (or $3$-full) if $p^3\mid m$ for every prime
+$p\mid m$. In particular $1$ is cubefull. Blomer and Sch\"obel \cite{BS}
+give counting estimates for consecutive $k$-full numbers. We address the
+existence question for $k=3$, recorded as the weaker variant of Erd\H os
+Problem~366 in \cite{FC}. The mixed problem, in which only $p^2\mid n$ is
+required at each $p\mid n$, is outside the scope of this paper.
+
+\begin{theorem}\label{thm:main}
+Assume the spectral height inequality of \cite[Theorem 3.3, (3.8)]{S}
+and the first-order and local comparison results specified in
+Section~\ref{sec:input} from \cite{B}. For every positive integer $n$ there
+exists a prime $p$ such that
+\[
+                 v_p(n(n+1))\in\{1,2\}.
+\]
+Equivalently, there is no pair of consecutive positive cubefull integers.
+\end{theorem}
+
+The equivalence follows from $\gcd(n,n+1)=1$. For comparison, the usual
+$abc$ conjecture gives a finiteness argument. With $M=n+1$ one would have
+$\operatorname{rad}(n(n+1))<M^{2/3}$ for a cubefull pair, where the radical
+is the product of distinct prime divisors. Hence $M<K_\eps M^{2(1+\eps)/3}$
+for fixed $0<\eps<1/2$. The absolute size of $K_\eps$ matters for an
+exclusion. We use the two cited preprints directly, without a separate
+$abc$ hypothesis.
+
+For the primitive sum $1+n-(n+1)=0$, the conclusion of
+\cite[Corollary 7.3]{B} forces a prime $p\ge5$ of order exactly three in each of
+$n$ and $n+1$. Our argument uses the fixed difference $1$. In particular,
+it uses a different rational function from the covers in \cite[\S3]{B}.
+The role of that function is to keep the mean height small while assigning
+positive gains to both terms.
+
+All logarithms are natural. Terminating decimals denote exact rational numbers.
+The two analytic references are preprints. We fix their versions in the
+bibliography and make no claim here about independent verification of
+their general theorems.
+
+\section{The cover and its height}\label{sec:cover}
+Suppose that $n,n+1$ are cubefull, put $M=n+1$, and for now assume
+$M\ge 2^{54}$. Order the two numbers as $a,b$ with $3\nmid b$. Put
+$\sigma=a-b\in\{1,-1\}$ and $W=8(a+b)=16M-8$. Consider
+\begin{equation}\label{eq:map}
+ x=U^3,\qquad F(x)=\frac{N(x)}{D(x)}
+  =\frac{(x-1)(x+3)^3}{(x+1)(x-3)^3}=\frac ab .
+\end{equation}
+The identities $N-D=16x^3$, $F(-x)=1/F(x)$ and
+$F'=-16x^2(x^2-9)^2/D^2$ follow by expansion. The four roots satisfy
+\begin{equation}\label{eq:quartic}
+ f(x)=x^4-\sigma W x^3+18x^2-27=0.
+\end{equation}
+They are distinct, nonzero and different from $\pm1,\pm3$. Indeed $a/b$
+is finite, nonzero and different from $1$, and the critical values at the
+finite zeros of $F'$ are excluded. As $f$ is monic integral, all twelve
+values of $U$ are algebraic integers.
+
+Fix a primitive cube root of unity $\zeta$. Work over a finite Galois
+extension $E/\Q$ containing $\zeta$ and the twelve roots. We take the rows
+and associated projective points
+\[
+   L(U)=(1-U,\zeta-\zeta^2 U),\qquad P_U=[L(U)] .
+\]
+This projective transformation is injective. Since
+$\overline{P_U}=P_{1/\overline U}$, a real point would have $|U|=1$.
+Then $1/b=|F(x)-1|\ge16/(2\cdot4^3)=1/8$, contrary to $b\ge M-1$.
+In particular every point is nonrational.
+
+We use the finite maximum norms and the archimedean Gram matrix
+\[
+     G=\frac2{\sqrt3}\begin{pmatrix}1&1/2\\1/2&1\end{pmatrix}.
+\]
+It is positive definite with determinant one, so $G=L_\infty L_\infty^{\mathsf T}$
+for some $L_\infty\in\mathrm{SL}_2(\R)$ as required in \cite[\S2.1]{S}.
+For a place $v\mid p$, write $v(p)=1$, $v(0)=+\infty$ and
+$n_v=[E_v:\Q_p]/[E:\Q]$. Thus the logarithmic valuation in \cite{S}
+is $(\log p)v$. Fix one embedding into $\C_p$ at each $v$ for the entire
+fibre. Write
+\[
+ e_v(U)=\min\{v(1-U),v(\zeta-\zeta^2U)\}.
+\]
+Subtracting $\zeta^2$ times the first coordinate from the second gives
+$e_v(U)=\min\{v(1-U),v(\zeta-\zeta^2)\}$. In particular $e_v=0$ away
+from $3$, and $e_v=\min\{v(1-U),1/2\}$ at $3$.
+
+Write $h_\infty(U)$ for the average of $\log\|L(U)\|_G$ over the complex
+embeddings. The global height is
+$h(P_U)=h_\infty(U)-\sum_{v\mid3}n_ve_v(U)\log3$.
+Since $\|L(U)\|_G^2=\sqrt3(1+|U|^2)$ for either choice of $\zeta$,
+the mean of $h_\infty(U)$ over all twelve points is
+\begin{equation}\label{eq:arch}
+ \Hinf=\frac{\log3}{4}+\frac18\sum_{f(x)=0}\log(1+|x|^{2/3}).
+\end{equation}
+Every embedding permutes the roots. Transitivity on the fibre is unnecessary.
+
+The flags used with positive weight are the rational lines $P_\omega$
+for $\omega^3=(-1)^j$. Their primitive rows and heights are
+\[
+\begin{array}{ccl}
+ j &\text{rows}& S_j\\ \hline
+ 0 &(0,1),(1,-1),(1,0)&\frac12\log2-\frac14\log3\\
+ 1 &(2,-1),(1,1),(1,-2)&\frac12\log2+\frac14\log3.
+\end{array}
+\]
+Complete a row $\alpha$ to an integral unimodular basis $\alpha,\beta$.
+In the chart $P_U=[\alpha+s\beta]$, the contact, when positive, is
+\begin{equation}\label{eq:contact}
+ v(s)=v(U-\omega)+v(\zeta-\zeta^2)-e_v(U)-e_v(\omega).
+\end{equation}
+Indeed the right hand side is the valuation of the determinant of two
+locally primitive rows. Positive valuation makes the first coefficient
+in this basis a unit.
+
+\section{The pointwise comparison}\label{sec:input}
+
+We give the precise specialization of the external results. This section
+also applies if $f$ is \emph{any} monic integral quartic with distinct
+nonzero roots for which the twelve points above are nonreal. No
+divisibility condition on consecutive integers enters the comparison.
+
+\subsection{First-order coefficients}
+Use the first-order coefficient $\partial$ of \cite[\S4.3]{B}.
+In the notation of that reference, in
+$\Ainf[1/p]/(\xi^2)$ it is defined by
+$\widetilde t=\langle t\rangle+\xi\partial t$,
+where $\widetilde t$ is the algebraic lift, $\langle t\rangle$ is a
+multiplicative lift from a compatible system of roots and
+$\xi=p-\langle p\rangle$. For $t\ne0$ write $\Dl t=\partial t/t$.
+Congruences in this section and in the local calculations are modulo
+$\OO_{\C_p}$, unless a residue field is specified.
+
+We use the following consequences of \cite[Lemma 4.1]{B}.
+Logarithmic coefficients of products add modulo integral elements.
+A change of roots changes $\Dl t$ by an integral element. For a polynomial
+$Q$ over $\Z_p$ and integral algebraic arguments satisfying $Q(t)=0$,
+\[
+             \sum_i Q_i(t)\partial t_i\equiv0,
+\]
+where $Q_i$ denotes the corresponding partial derivative. In particular,
+one can differentiate identities involving integral arguments modulo an
+integral error. Division of such an error by a nonunit requires a separate
+valuation estimate. An integer in an unramified extension has integral first coefficient.
+For $q\in\Q_p^\times$ one has $\Dl q\equiv v(q)/p$. Thus $v(\Dl q)\ge-1$,
+improving to $0$ as a lower bound when $q$ is a unit, and
+$\Dl 4\equiv0$ at every prime, including $2$.
+
+\subsection{Weights and normalization}
+At each place use a single integral flag basis and a nonnegative weight
+$w_v=w\log p$ independent of frequency. These choices may depend on the
+point as well as the place. For $c\ge0$ and $d\le c$ define
+\begin{equation}\label{eq:g}
+ \gain(S,c,d,w)=\frac23\left(
+    \int_1^4\min\{wz,d,2c-wz\}\,\frac{dz}{z^2}-Sw\right).
+\end{equation}
+At $3$ we also use
+\begin{equation}\label{eq:joint}
+ J(\ell)=\frac{(1/4)\min\{0,(2-4\ell)/3\}-(5/12)\ell}{3/2}
+         =-\frac{5\ell}{18}+\min\{0,(1-2\ell)/9\}.
+\end{equation}
+
+\begin{proposition}[Pointwise estimate]\label{prop:point}
+Assume the inputs of Theorem~\ref{thm:main}. For a fixed nonrational point
+$P_U$ take a finitely supported family of lower bounds $g_v$. In an integral
+chart with $v(s)\ge c$ and $v(\partial s)\ge d$, one may take
+$g_v=\gain(S,c,d,w)$ for one of the displayed flags of height $S$.
+At weight zero any integral chart can be used with $c=0$, $d\le0$.
+At $3$ and weight zero, if $v(\partial s)\ge-\ell$ with $\ell\ge0$,
+one may instead take $g_v=J(\ell)$. If zero is used elsewhere, the
+zero lower bound must hold at those places. Then
+\begin{align}
+ \sum_p\sum_{v\mid p} n_v (g_v+e_v(U))\log p
+     &\le h_\infty(U)+\Phi ,                                      \label{eq:point}\\
+ 18\Phi &= 69\log2-7\log3-15\log5-9(\gamma+\log(2\pi)),\notag
+\end{align}
+where $\gamma$ is Euler's constant.
+\end{proposition}
+
+\begin{proof}
+Use the constant mark $P_U$ and the order profile
+$2\mathbf1_{[1,4)}$ in \cite[Theorem 3.3]{S}. Its mass is
+$R=2\int_1^4 dz/z^2=3/2$ and its logarithmic integral is $2\log4$.
+For either positively weighted flag the charge per unit weight is
+$\max(S_j,-\log4)=S_j$. The nonrational hypothesis allows the weights
+without a stability restriction.
+
+Write $D_v^0$ for the integrated pivot sum of \cite[(2.2)]{S}.
+By \cite[(4.2), (4.9)]{B}, testing each frequency in isolation gives
+$D_v^0-w_vS\ge Rg_v\log p$ for \eqref{eq:g}. Additional restrictions
+on a common column can only increase the lower bound. For \eqref{eq:joint}
+use \cite[Lemmas 4.2(ii) and 5.2]{B}. Frequencies $u$ and $3u$ are paired
+for $1\le u<4/3$. The combined lower bound with relative weights $1,1/3$
+is $\min\{0,(2-4\ell)/3\}$. The lower frequencies have mass $1/4$
+and the unpaired frequencies have mass $5/12$ with bound $-\ell$.
+Dividing by $R$ gives \eqref{eq:joint}.
+
+In \cite[(3.8)]{S} the local term is $D_v^0-C_p^0/2$. The scalar contacts
+sum to $\log2+(\log3)/3$, since the only powers $p^j$ strictly between
+$1$ and $4$ are $2,3$, with coefficients $4\int_{p^j}^4 dz/z^2$.
+Bound the reflection factor by $+1$ as in \cite[(4.3)]{B}. With
+$H(t)=t\log t$ and $\Gamma=\gamma+\log(2\pi)$, the single-interval
+calculation of \cite[\S4.2]{B} gives
+\begin{align*}
+3\Phi={}&2\bigl(H(1)-H(1/4)-H(3/4)-3\Gamma/4\bigr)\\
+        &+H(2)-2H(5/4)+H(1/2)+\log2+(\log3)/3 .
+\end{align*}
+This simplifies to the stated expression. The inequality initially has
+$h(P_U)$ on the right and $g_v$ on the left. Moving the common-factor
+correction to the left gives \eqref{eq:point}. This uses the single-point
+estimate before any averaging specific to the covers of \cite{B}.
+\end{proof}
+
+\subsection{Two changes of coordinate}
+For $p\ne3$, suppose $X=(-1)^j x$ is a unit and $c=v(X-1)>0$.
+For $h\ge0$ we have
+\begin{equation}\label{eq:flag}
+ v(\Dl(X-1))\ge-h
+       \quad\Longrightarrow\quad v(s)=c,\qquad v(\partial s)\ge c-h
+\end{equation}
+at a flag of type $j$. To see this, factor $U^3-(-1)^j$. The three
+centres have distinct reductions and exactly one, say $\omega$, has
+$v(U-\omega)=c$. All centres are unramified. The polynomial rule first
+gives $v(\partial U)\ge\min(0,c-h)$ since $3U^2$ is a unit.
+The two unit factors then have logarithmic coefficients of valuation
+at least $-h$. Subtracting them in the logarithmic product rule gives
+the same bound for $\Dl(U-\omega)$. In the flag chart
+$s=\kappa(U-\omega)/\ell(U)$, both $\kappa$ and $\ell(U)$ are units,
+with $\ell$ affine linear over the unramified integers. This follows
+from the unit determinant $\pm(\zeta-\zeta^2)$ and \eqref{eq:contact}.
+The unit factor retains the logarithmic bound. This proves
+\eqref{eq:flag}, including the case $c-h>0$, by the argument of \cite[(6.1)]{B}. If $X$ and $X-1$ are units and $\Dl(X-1)$ is integral, then
+$\partial U$ is integral and a unit denominator gives an integral chart
+with $g_v=0$ at zero weight.
+
+At $3$, suppose $v(x)=t>0$ and $\partial x$ is integral. Then
+$e_v(U)=0$ and $3U^2\partial U\equiv\partial x$ implies
+$v(\partial U)\ge-1-2t/3$. Use the chart $s=(\zeta-\zeta^2U)/(1-U)$.
+The denominator is a unit. The polynomial for $\zeta$ gives
+$v(\partial\zeta)\ge-1/2$, and the coefficient of $\partial U$ in the
+quotient rule has valuation $1/2$. Thus, as in \cite[(6.2)]{B},
+\begin{equation}\label{eq:far}
+ v(\partial s)\ge-\sh-2t/3,\qquad
+           g_v=J(\sh+2t/3)\ \text{is admissible}.
+\end{equation}
+We will also use \cite[Lemma 6.3]{B} at $3$ when $x$ is close to $1$.
+
+
+\section{A common local calculation away from three}\label{sec:local}
+
+Put $R_0=0.0682$, $R_1=0.0318$. A bar now denotes the arithmetic mean
+over the twelve points at one fixed place. We will prove
+\begin{equation}\label{eq:r}
+ \avg g_v\ge R_0v_p(a)+R_1v_p(b) \qquad(p\ne3).
+\end{equation}
+
+\subsection{Numerical tests}
+The following entries are strict lower bounds for $\gain(S_j,c,d,w)$.
+Each weight is given in parentheses.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$c$ & $d$ & $j=0$ & $j=1$\\
+\midrule
+$3$ & $2$ & $0.8190\ (1.36)$ & $0.3821\ (1.04)$\\
+$1$ & $1$ & $0.3097\ (0.48)$ & $0.1552\ (0.37)$\\
+$7/4$ & $1/2$ & $0.226\ (0.5)$ & $0.0955\ (0.27)$\\
+$3/2$ & $1/2$ & $0.226\ (0.5)$ & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reproducibility, write $P=d/w$ and $Q=\min\{4,(2c-d)/w\}$.
+All entries satisfy $0<w\le d\le c$ and $d\le4w$. Splitting at
+$1\le P\le Q\le4$ gives
+\begin{equation}\label{eq:cuts}
+ \tfrac32\gain(S,c,d,w)+Sw
+   =w\log P+d/P-d/Q+2c/Q-2c/4-w\log(4/Q).
+\end{equation}
+On each of the three intervals the numerator of the integrand is
+respectively $wz,d,2c-wz$. Appendix~\ref{app:cert} gives error bounds
+for the numerical comparisons.
+
+The minimum of linear functions is superadditive and positively homogeneous.
+Consequently \eqref{eq:g} has both properties in $(c,d,w)$ with $S$ fixed.
+Write $b_j,t_j$ for the weights in the first and second rows.
+The entries in these rows exceed $12R_j$ and $4R_j$ respectively.
+For every real $m\ge3$,
+\begin{equation}\label{eq:rate}
+ \gain(S_j,m,m-1,b_j+(m-3)t_j)>4mR_j .
+\end{equation}
+
+\subsection{The scaled logarithmic identity}
+When $p\mid ab$ write $(A,B,X,j)=(a,b,x,0)$ if $p\mid a$, and
+$(A,B,X,j)=(b,a,-x,1)$ otherwise. Then $m=v_p(A)\ge3$,
+$\eta=A-B=\pm1$ and $F(X)=A/B$. In particular
+\begin{equation}\label{eq:signed}
+  (X-1)(X+3)^3=16\eta A X^3 .
+\end{equation}
+Introduce
+\[
+ Y=(X-1)/4,\quad Z=Y+1,\quad X=4Y+1,\quad q=\eta A/16 .
+\]
+Thus $YZ^3=qX^3$. These four quantities are nonzero.
+
+\begin{lemma}\label{lem:scaled}
+Suppose $Y,Z$ are integral and $X,2Y-1$ are units. If
+$v(\Dl q)\ge k$ and $v(Z)=d$, then
+\[
+                  v(\Dl(X-1))\ge\min(0,d+k).
+\]
+\end{lemma}
+\begin{proof}
+Write $l_t=\Dl t$. The product law and the integral polynomial rule give
+\[
+ l_Y+3l_Z\equiv l_q+3l_X,\qquad Zl_Z\equiv Yl_Y,\qquad Xl_X\equiv4Yl_Y .
+\]
+Multiply the first congruence by $XZ$. Substituting the other two gives
+\[
+        (X^2-12YZ)l_Y\equiv XZl_q,\qquad X^2-12YZ=(2Y-1)^2 .
+\]
+The last factor is a unit. Since $\Dl 4\equiv0$, the claim follows.
+In particular this calculation has not divided any additive error by $Y$
+or $Z$.
+\end{proof}
+
+\subsection{Primes at least five}
+If $p\nmid ab$, reduction of \eqref{eq:map} has four simple roots.
+Indeed $a/b$ reduces to a value distinct from $0,1,\infty$ and the
+derivative excludes any ramification above it. All roots are units,
+as $f(0)=-27$. Simple-root lifting and extraction of cube roots require
+only unramified extensions. Integral charts give $g_v=0$.
+
+Suppose now $p\mid ab$. Reduction gives $(X-1)(X+3)^3=0$.
+There is exactly one root reducing to $1$ and three reducing to $-3$,
+counting the distinct roots in the splitting field before reduction.
+By \eqref{eq:signed} the pairs of orders $(v(X-1),v(X+3))$ are
+$(m,0)$ and $(0,m/3)$, respectively. In both cases $X$ and
+$2Y-1=(X-3)/2$ are units. Lemma~\ref{lem:scaled} with $k=-1$ gives
+$v(\Dl(X-1))\ge-1$ in the first case and $\ge0$ in the second.
+The latter uses $m/3\ge1$. Thus three of the twelve points admit
+\eqref{eq:rate} by \eqref{eq:flag}, and the other nine admit zero.
+This gives \eqref{eq:r} for $p\ge5$.
+
+\subsection{The prime two}
+Exactly one of the neighbours is even. The signed choice of $X$ selects
+the appropriate flag even though $1$ and $-1$ reduce to the same residue.
+
+\smallskip\noindent
+\emph{Case $m=3$.}
+Set $T=4/(X-1)$ and $C=16/(\eta A)$. Then
+\[
+ T(T+4)^3=C(1+T)^3,\qquad v(C)=1.
+\]
+The monic equation reduces to $T^4=0$, so $v(T)>0$.
+The possibility $v(T)\ge2$ contradicts the orders of the two sides.
+Hence $v(T+4)=v(T)$ and $v(T)=1/4$. The derivative of the polynomial
+on moving all terms to the left is
+\[
+          4(T+1)(T+4)^2-3C(1+T)^2.
+\]
+The terms have orders $5/2$ and $1$. Thus $v(\partial T)\ge-1$ and
+$v(\Dl T)\ge-5/4$. Since $X-1=4/T$, \eqref{eq:flag} applies with
+$(c,d)=(7/4,1/2)$. The third row exceeds $3R_j$ for both signs on
+every point.
+
+\smallskip\noindent
+\emph{Case $m\ge4$.}
+Now $v(q)=m-4\ge0$, and $Y(Y+1)^3=q(4Y+1)^3$ is monic in $Y$.
+Thus $Y$ is integral, and $X$ and $2Y-1$ are units. If $m=4$, both
+$Y$ and $Z$ are units. Lemma~\ref{lem:scaled} with $k=0$ gives
+$(c,d)=(2,2)$ in \eqref{eq:flag}. Twice the second row of the table
+suffices.
+
+For $m>4$ the reduction has one simple root $0$ and one triple root $-1$.
+On the simple branch $v(Y)=m-4$ and $v(Z)=0$. On the other three branches
+$v(Y)=0$ and $v(Z)=(m-4)/3$. Equivalently, the multiplicities follow
+from $\prod(X-1)=-16\eta A$ over the four roots. Taking $k=-1$
+in Lemma~\ref{lem:scaled} yields $(c,d)=(m-2,m-3)$ on the first branch
+and permits $(2,4/3)$ on the others, since $(m-4)/3-1\ge-2/3$.
+By \eqref{eq:rate} and $2/3$ of the first row of the table, the mean
+is at least
+\[
+             \frac{4(m-2)R_j+3\cdot8R_j}{4}=(m+4)R_j .
+\]
+This completes \eqref{eq:r}.
+
+
+\section{The prime three}\label{sec:three}
+We claim
+\begin{equation}\label{eq:3}
+          \avg g_v+\avg e_v\ \ge\ R_0v_3(a)-7/18 .
+\end{equation}
+Recall that $3\nmid b$. The positive correction on the left is precisely
+the one in \eqref{eq:point}.
+
+\subsection{Both neighbours are units}
+In this case $3\mid a+b$. Write $W'=\sigma W$. We have $v(W')\ge1$
+and $v(x)=3/4$ in \eqref{eq:quartic}. In fact, below $3/4$ the leading
+term has unique minimal order, and above $3/4$ the constant term does.
+Put $T=3/x$. The two identities
+\[
+   T^4-6T^2+W'T-3=0,\qquad x=T^3-6T+W'
+\]
+allow the use of integral polynomial relations throughout. We have
+$v(T)=1/4$ and $v(4T^3-12T+W')=3/4$. Thus $v(\partial T)\ge-3/4$.
+As $v(3T^2-6)\ge1$, we obtain
+$\partial x\equiv(3T^2-6)\partial T\equiv0$. Formula \eqref{eq:far}
+now gives $J(1)=-7/18$ on the whole fibre.
+
+\subsection{The numerator is divisible by three}
+Let $m=v_3(a)\ge3$. Reduction gives $bN-aD\equiv b(x-1)x^3$
+in the residue field. The simple root lifts to $x\in\Q_3$ with
+$v(x-1)=m$. Apply \cite[Lemma 6.3]{B} over $\Q_3(\zeta-\zeta^2)$,
+of ramification index two, with sign $+1$ and parameter $x-1$.
+For each of its three cube roots the correction is $1/2$ and the short
+flag has $(c,d)=(m-3/2,m-5/2)$. Use the last row of the table plus
+$m-3$ times the second, with combined weight $0.5+0.48(m-3)$.
+This gives $g_v>0.226+4R_0(m-3)$.
+
+For the other three roots $v(x)>0$ and
+$v(x+3)-v(x-3)=m/3$. Their difference is $6$, so $v(x-3)=1$,
+$v(x+3)=1+m/3$ and $v(x)=1$. Set $y=(x+3)/3$. We have
+$v(y)=m/3\ge1$ and
+\begin{align}
+ \frac ab&=\frac{(3y-4)y^3}{(3y-2)(y-2)^3},\notag\\
+ \Dl(a/b)&\equiv
+ \left(3+\frac{3y}{3y-4}-\frac{3y}{3y-2}-\frac{3y}{y-2}\right)\Dl y .
+ \label{eq:y}
+\end{align}
+To obtain the second line, take logarithmic coefficients of the factors
+first. The three linear factors in the denominators of the displayed
+coefficient are units, so their additive errors remain integral.
+The factor $y^3$ contributes $3\Dl y$ directly by multiplication.
+Each fraction in parentheses has valuation at least two. The coefficient
+has valuation exactly one. Since the left side has valuation at least
+$-1$, this proves $v(\Dl y)\ge-2$. Therefore $v(\partial y)\ge-1$,
+and $\partial x\equiv3\partial y\equiv0$. By \eqref{eq:far} these nine
+points give $J(7/6)=-17/36$ and $e_v=0$.
+
+Combining the two groups,
+\[
+ R_0m-\avg g_v-\avg e_v
+ \ \le\ 3R_0-\frac{0.226+1/2}{4}+\frac{17}{48}
+ \ <\ \frac7{18}.
+\]
+This proves \eqref{eq:3}.
+
+\section{The global bound and the finite interval}
+
+\begin{lemma}\label{lem:arch}
+For $M\ge2^{54}$ the mean \eqref{eq:arch} satisfies
+\[
+ \Hinf<\frac{\log M}{12}+\frac{\log2}{3}+\frac{\log3}{4}+0.0004 .
+\]
+\end{lemma}
+\begin{proof}
+Replace $x$ by $z=\sigma x$, so $\sum z=W$. Put $r=2^{-15}$.
+If $|z|\ge r$, the equation for $z$ implies
+\[
+             |z-W|\le 27r^{-3}+18r^{-1}<2^{50}.
+\]
+At least one root has modulus at least $r$, by the root sum. If two did,
+their real parts would sum to at least $2(W-2^{50})$, and each remaining
+real part is at least $-r$. This contradicts $\sum z=W$ since $W>2^{57}$.
+For the unique large root $L$ we obtain
+$2^{54}<W-3r\le |L|\le W+3r<16M$. Use
+$\log(1+t)\le t$ for the three small roots and for $|L|^{-2/3}$ to obtain
+\[
+ \Hinf<\frac{\log3}{4}+\frac{\log(16M)}{12}
+                   +\frac38\,2^{-10}+\frac18\,2^{-36}.
+\]
+The last two terms sum to less than $0.0004$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+First suppose that $M\ge2^{54}$. Apply Proposition~\ref{prop:point} separately
+to each of the twelve marks and average. The order of the marks above
+a prime may vary from one place to another. Since $\sum_{v\mid p}n_v=1$,
+\eqref{eq:r} and \eqref{eq:3} give
+\[
+ R_0\log a+R_1\log b-\frac7{18}\log3\le \Hinf+\Phi .
+\]
+The left side before its correction is at least
+$\frac1{10}\log M-1/(10(M-1))$. By Lemma~\ref{lem:arch},
+$\Phi<-0.31891$ and $1/10-1/12=1/60$, we obtain
+\begin{align*}
+ \frac{\log M}{60}
+ &<\frac{\log2}{3}+\frac{23}{36}\log3+0.0004-0.31891
+                          +\frac{1}{10(2^{54}-1)}\\
+ &<0.615<0.623<\frac{54\log2}{60}.
+\end{align*}
+This contradicts the assumed lower bound on $M$.
+
+It remains to check $M\le T=2^{54}=18\,014\,398\,509\,481\,984$.
+We describe both integer checks in the accompanying code.
+
+\smallskip\noindent
+\emph{Prime powers.} Start at $1$, record the current product, and
+successively adjoin powers $p^e$ with $e\ge3$ and primes strictly increasing.
+At every step require the product to be at most $T$. A sieve up to
+$T^{1/3}=2^{18}$ suffices. Uniqueness of prime factorization gives each
+cubefull integer exactly once.
+
+\smallskip\noindent
+\emph{Three independent powers.} Generate every value $u^3v^4w^5\le T$
+for positive $u,v,w$. Every prime order $e\ge3$ has one of the forms
+$3j,4+3j,5+3j$ with $j\ge0$, according to its residue modulo three.
+This proves completeness. The converse follows by adding the orders
+of the three factors. Remove repetitions after sorting.
+
+The sorted lists agree term by term. There are $1\,156\,359$ distinct
+values, including $1$ and $T$. The minimum gap is $3$, so none is followed
+by its successor. Both endpoints of every pair with $M\le T$ would occur
+in this list. This completes the proof under the stated inputs.
+\end{proof}
+
+\appendix
+\section{Numerical and computational certificates}\label{app:cert}
+
+For $1\le t\le2$, let $z=(t-1)/(t+1)$. The elementary series gives
+\[
+ 0\le\log t-2\sum_{j=0}^{15}\frac{z^{2j+1}}{2j+1}
+       \le\frac{2z^{33}}{33(1-z^2)}.
+\]
+Remove powers of two first. For a lower bound on $\pi$ use
+$16\arctan(1/5)-4\arctan(1/239)$ with eight and three terms, respectively,
+of the alternating series. For $\gamma$ use
+$\gamma>\sum_{j=1}^{1000}j^{-1}-\log1000-1/2000$,
+obtained by applying the strict trapezoid inequality to $1/t$ and
+summing over consecutive unit intervals starting at $1000$.
+These estimates give $\Phi<-0.31891$ and the strict inequalities used
+in the table and the last display of the proof. The program \id{check.py}
+uses rational endpoints throughout and checks the polynomial substitutions
+symbolically.
+
+The two enumerations in \id{finite.cpp} use unsigned 64-bit arithmetic.
+A multiplication extending a partial product is first tested by division.
+For the independent powers the first excluded $d$th power is at most
+$2^dT$ for $d=3,4,5$. This also fits in 64 bits. The Lean computation
+uses arbitrary-precision natural numbers. It retains repetitions and
+checks that successive entries are either equal or differ by at least two.
+This checks exactly what the theorem needs. The count and minimum gap
+quoted in the proof come from the two C++ enumerations.
+
+
+\section{The external hypothesis in the Lean development}\label{app:lean}
+
+The Lean proof has one mathematical parameter, \id{PointwiseInput}.
+It combines an existence assertion for local models with the pointwise
+spectral inequality. This appendix gives the mathematical construction
+from the preprints. The realization of the spectral and local data from the preprints remains
+outside the proof assistant. In particular \id{PointwiseInput} is our formulation,
+not the name of a theorem imported from the authors' Lean library.
+
+\subsection{Realizing the local rules}
+Take any quartic as in Section~\ref{sec:input}. In the splitting field
+of $f(U^3)$ with $\zeta$ adjoined, fix $v\mid p$.
+Put $K=\overline{\Q}_p\subset\C_p$. In the first-order ring
+$\mathcal H=\Ainf[1/p]/(\xi^2)$ of \cite[\S4.3]{B}, put
+\[
+  J_0=\theta^{-1}(K),\qquad
+  I=J_0\cap\operatorname{im}(\Ainf\longrightarrow\mathcal H).
+\]
+The evaluation to $K$, its algebraic section and the map
+$t\mapsto\xi t$ for $t\in K$ supply the three maps in \id{Jet}.
+The last notation uses any lift of $t$, since the kernel has square zero.
+The integral detection rule, valid even for $t\in\C_p$, is
+\begin{equation}\label{eq:detect}
+       \xi t\in\operatorname{im}(\Ainf)\quad\Longleftrightarrow\quad
+       t\in\OO_{\C_p}.
+\end{equation}
+For the forward implication an integral representative has evaluation
+zero and is therefore $\xi$ times an element of $\Ainf$. Cancellation
+before passing to the square-zero quotient identifies its coefficient
+with $t$. The converse uses surjectivity onto $\OO_{\C_p}$.
+
+For every $x\in K^\times$ choose $L_x\in K$ congruent to $\Dl x$ modulo
+$\OO_{\C_p}$, using density. These values give \id{Coefficients} in the code.
+Declare $(x,l)$ valid if $x\in K^\times$, $l\in K$ and
+$l-\Dl x\in\OO_{\C_p}$. This is equivalent to $L_x-l$ being integral.
+The expression \id{lb} is $\widetilde x-\xi xl$. For integral $x$ it
+belongs to $I$ by \eqref{eq:detect}. It need not equal a chosen
+Teichm\"uller representative. Rational $p$-integral inputs have integral
+algebraic lifts. The rule for $4x,4/x$ uses $\Dl4\equiv0$, so $l,-l$
+work. For the compatibility rule suppose
+$qhk^3=fg^3$ with nonzero rational $q$ and valid representatives for the
+four other factors. Take
+\[
+                  l_q=l_f+3l_g-l_h-3l_k .
+\]
+This is congruent to $\Dl q$ and satisfies its order bound. The product identity
+for the \id{lb} expressions of $q,h,k,f,g$ is exact by square-zero
+multiplication. The code derives this rule in \id{Coefficients.quotient\_last}. This explains why it is
+legitimate to choose the logarithmic representative of the quotient last.
+
+\subsection{From tests to pointwise bounds}
+For any prescribed finite set of primes enlarge it to a finite set $T$
+containing every prime dividing $6f(0)\operatorname{disc}(f)$.
+Off $T$ the roots are unramified units, and so are their cube roots.
+There zero weights give the lower bound zero, with zero height correction.
+
+For each marked point and each place over $T$, consider the set of
+available lower bounds $g_v+e_v(U)$ from Proposition~\ref{prop:point}.
+Include the zero-weight integral chart with a sufficiently negative
+lower bound for the coefficient. This set is nonempty. It is bounded
+above, since the six positive-weight target lines have finite contact
+with the nonrational point, their charges are positive, and the envelope
+in \eqref{eq:g} is bounded above by the contact. Take its supremum as
+the local number \id{cap}. At a fixed point there are only finitely many
+places under consideration. By approximating each supremum independently
+in \eqref{eq:point} we get
+\[
+ 3\left(\sum_{p\in T}\sum_{v\mid p}n_v\,\mathrm{cap}_{v,U}\log p
+             - h_\infty(U)\right)\le 3\Phi .
+\]
+This is the pointwise upper bound in the formal parameter. In particular
+no simultaneous maximizing weight is required.
+
+We spell out how the five requirements of \id{Tests} are met.
+Away from $3$, if $x$ is a unit with $f'(x)$ a unit, simple-root
+lifting gives an unramified root. This supplies the first requirement.
+The second and third are the zero and positive weight estimates in the paragraph containing \eqref{eq:flag}. At $3$, a simple
+root with $v(x-1)\ge3$ lifts the residue $1$ in $\Q_3$, so
+\cite[Lemma 6.3]{B} applies as in Section~\ref{sec:three}. The correction
+is $1/2$. For the last requirement take the integral chart in
+\eqref{eq:far}. For $U,\zeta,s$ choose elements of $K$ congruent to their
+first-order coefficients modulo integral elements. Their corresponding
+brackets belong to $I$. The paired estimate \eqref{eq:joint} holds for
+every resulting lower bound $-\ell\le0$. If the program uses any
+integral bracket $\widetilde x-\xi d_x$ with $d_x$ integral, then
+$\partial x$ is integral by \eqref{eq:detect}. Thus these tests remain
+valid for the representatives in the formal calculation.
+
+The predicate \id{WeightedIntegral} uses tagged sums with interval
+weights $1/a-1/b$ on $[a,b]$. It allows every ordinary tagged partition
+of sufficiently small mesh. Its value on our continuous envelope therefore
+agrees with the integral against $dz/z^2$.
+
+Finally the twelve local marks are a permutation of three cube roots
+over each of the four local roots. The local degree weights sum to one.
+The archimedean heights have the common enumeration of embeddings required
+by \id{Cover.Averaged}. These choices supply \id{PointwiseInput} on paper.
+
+\subsection{What is machine checked}
+The Lean declarations below lie in the \id{Twelve.Paper} namespace. The theorem \id{quartic\_of\_pointwise} deduces the
+averaged comparison using the weights, permutations and endpoints above.
+The theorem \id{all\_tests} proves the required local estimates for our
+quartic at every prime. It does not take the computed table of local
+scores as an assumption. The theorem \id{reduction\_pointwise} combines
+the estimates with the finite Boolean certificate. The final statement
+is
+\begin{center}
+\small
+\begin{tabular}{l}
+\id{theorem no\_pair (P : PointwiseInput) :}\\
+\quad $\neg\,\exists\, n:\mathbb N,\quad
+0<n\ \land\ \id{CubeFull}\ n\ \land\ \id{CubeFull}\ (n+1)$.
+\end{tabular}
+\end{center}
+The evaluation at $2^{54}$ uses \id{native\_decide} and hence trusts
+the Lean compiler through \id{Lean.ofReduceBool}. The reduction with
+the certificate as a premise does not use that facility. The source
+distribution includes the declaration types and the corresponding
+axiom reports. A declaration's parameters must be read separately from
+its axiom report.
+
+\section*{Disclosure}
+The derivation, manuscript, code and checks were developed with assistance
+from OpenAI language models. The two cited preprints are external
+mathematical inputs. The manuscript and its conditional formalization
+are supplied for independent review.
+
+\begin{thebibliography}{99}
+\bibitem[B]{B} OpenAI,
+\emph{Beal's conjecture and primes of order three},
+preprint, 14 December 2026.
+\href{\repo/Beals-conjecture-and-primes-of-order-three-December-14-2026/paper.pdf}{Version used, \texttt{d8a83e95f2}}.
+\bibitem[BS]{BS} V. Blomer and A. Sch\"obel,
+\emph{Twins of powerful numbers},
+Funct. Approx. Comment. Math. \textbf{49} (2013), no.~2, 349--356.
+\href{https://doi.org/10.7169/facm/2013.49.2.12}{doi:10.7169/facm/2013.49.2.12}.
+\bibitem[FC]{FC} The Formal Conjectures Authors,
+\emph{Erd\H os Problem 366}, the variant on two cubefull numbers in
+\href{https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/366.lean\#L60}{\id{366.lean}, line 60},
+commit \id{9097e2f90e}. See also \href{https://www.erdosproblems.com/366}{the Erd\H os Problems database}.
+\bibitem[S]{S} OpenAI,
+\emph{Absolute spectral height inequalities on the projective line},
+preprint, 14 December 2026.
+\href{\repo/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{Version used, \texttt{d8a83e95f2}}.
+\end{thebibliography}
+\end{document}
+

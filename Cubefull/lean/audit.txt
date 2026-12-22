@@ -1,0 +1,224 @@
+def Twelve.CubeFull : ℕ → Prop :=
+fun n => ∀ (p : ℕ), Nat.Prime p → p ∣ n → p ^ 3 ∣ n
+def Twelve.Target : Prop :=
+∀ (n : ℕ), 0 < n → ∃ p, Nat.Prime p ∧ ((n * (n + 1)).factorization p = 1 ∨ (n * (n + 1)).factorization p = 2)
+def Twelve.Paper.PointwiseInput : Prop :=
+∀ (f : Form) (u : Fin 4 → ℂ),
+  (Function.Injective fun i => u i ^ 3) →
+    (∀ (i : Fin 4), f.eval (u i ^ 3) = 0) →
+      (∀ (i : Fin 4), u i ≠ 0) →
+        Cover.AllNonreal u →
+          ∀ (s : Finset ℕ),
+            (∀ p ∈ s, Nat.Prime p) →
+              ∃ t d h,
+                s ⊆ t ∧
+                  (∀ p ∈ t, Nat.Prime p) ∧ Cover.Averaged u h ∧ ∀ (i : Marks), 3 * (∑ p, (d p).value i - h i) ≤ bandTerm
+structure Twelve.Paper.Coefficients {K : Type} [Field K] (p : ℕ) (ν : LocalOrder K) (J : Type) [CommRing J] : Type
+number of parameters: 6
+fields:
+  Twelve.Paper.Coefficients.A : Jet ν J
+  Twelve.Paper.Coefficients.vp : ∀ (n : ℕ), 0 < n → ν.Holds ↑n ↑(n.factorization p)
+  Twelve.Paper.Coefficients.L : K → K
+  Twelve.Paper.Coefficients.integral : ∀ {x : K}, x ≠ 0 → ν.Deep x 0 → self.A.lb x (self.L x) ∈ self.A.I
+  Twelve.Paper.Coefficients.small : ∀ {t : K}, ν.Deep t 0 → self.A.e t ∈ self.A.I
+  Twelve.Paper.Coefficients.rat : ∀ {x : K}, RatElt x → ν.Deep x 0 → self.A.lift x ∈ self.A.I
+  Twelve.Paper.Coefficients.ratlog : ∀ {x : K}, RatElt x → x ≠ 0 → ν.Deep (self.L x) (if ν.v x = 0 then 0 else -1)
+  Twelve.Paper.Coefficients.four : ν.Deep (self.L 4) 0
+  Twelve.Paper.Coefficients.mul : ∀ {x y : K}, x ≠ 0 → y ≠ 0 → ν.Deep (self.L (x * y) - (self.L x + self.L y)) 0
+constructor:
+  Twelve.Paper.Coefficients.mk {K : Type} [Field K] {p : ℕ} {ν : LocalOrder K} {J : Type} [CommRing J] (A : Jet ν J)
+    (vp : ∀ (n : ℕ), 0 < n → ν.Holds ↑n ↑(n.factorization p)) (L : K → K)
+    (integral : ∀ {x : K}, x ≠ 0 → ν.Deep x 0 → A.lb x (L x) ∈ A.I) (small : ∀ {t : K}, ν.Deep t 0 → A.e t ∈ A.I)
+    (rat : ∀ {x : K}, RatElt x → ν.Deep x 0 → A.lift x ∈ A.I)
+    (ratlog : ∀ {x : K}, RatElt x → x ≠ 0 → ν.Deep (L x) (if ν.v x = 0 then 0 else -1)) (four : ν.Deep (L 4) 0)
+    (mul : ∀ {x y : K}, x ≠ 0 → y ≠ 0 → ν.Deep (L (x * y) - (L x + L y)) 0) : Coefficients p ν J
+Twelve.Paper.Coefficients.quotient_last {K J : Type} [Field K] [CommRing J] {p : ℕ} {ν : LocalOrder K}
+  (C : Coefficients p ν J) {q h k f g lh lk lf lg : K} (rq : RatElt q) (nq : q ≠ 0) (vh : C.Valid h lh)
+  (vk : C.Valid k lk) (vf : C.Valid f lf) (vg : C.Valid g lg) (eq : q * h * k ^ 3 = f * g ^ 3) :
+  ∃ lq,
+    ν.Deep lq (if ν.v q = 0 then 0 else -1) ∧
+      C.A.lb q lq * C.A.lb h lh * C.A.lb k lk ^ 3 = C.A.lb f lf * C.A.lb g lg ^ 3
+'Twelve.Paper.Coefficients.rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Twelve.Paper.Rules {K : Type} [Field K] (p : ℕ) (ν : LocalOrder K) (J : Type) [CommRing J] : Type
+number of parameters: 6
+fields:
+  Twelve.Paper.Rules.A : Jet ν J
+  Twelve.Paper.Rules.valid : K → K → Prop
+  Twelve.Paper.Rules.one : self.valid 1 0
+  Twelve.Paper.Rules.vp : ∀ (n : ℕ), 0 < n → ν.Holds ↑n ↑(n.factorization p)
+  Twelve.Paper.Rules.v2 : ν.v 2 = if p = 2 then 1 else 0
+  Twelve.Paper.Rules.v3 : ν.v 3 = if p = 3 then 1 else 0
+  Twelve.Paper.Rules.choose : ∀ {x : K}, x ≠ 0 → ∃ l, self.valid x l
+  Twelve.Paper.Rules.integral : ∀ {x l : K}, self.valid x l → ν.Deep x 0 → self.A.lb x l ∈ self.A.I
+  Twelve.Paper.Rules.rat : ∀ {x : K}, RatElt x → ν.Deep x 0 → self.A.lift x ∈ self.A.I
+  Twelve.Paper.Rules.four : ∀ {x l : K} {d : ℝ},
+      self.valid x l →
+        ν.Deep l d → d ≤ 0 → (∃ z, self.valid (4 * x) z ∧ ν.Deep z d) ∧ ∃ z, self.valid (4 / x) z ∧ ν.Deep z d
+  Twelve.Paper.Rules.compatible : ∀ {q h k f g lh lk lf lg : K},
+      RatElt q →
+        q ≠ 0 →
+          self.valid h lh →
+            self.valid k lk →
+              self.valid f lf →
+                self.valid g lg →
+                  q * h * k ^ 3 = f * g ^ 3 →
+                    ∃ lq,
+                      ν.Deep lq (if ν.v q = 0 then 0 else -1) ∧
+                        self.A.lb q lq * self.A.lb h lh * self.A.lb k lk ^ 3 = self.A.lb f lf * self.A.lb g lg ^ 3
+constructor:
+  Twelve.Paper.Rules.mk {K : Type} [Field K] {p : ℕ} {ν : LocalOrder K} {J : Type} [CommRing J] (A : Jet ν J)
+    (valid : K → K → Prop) (one : valid 1 0) (vp : ∀ (n : ℕ), 0 < n → ν.Holds ↑n ↑(n.factorization p))
+    (v2 : ν.v 2 = if p = 2 then 1 else 0) (v3 : ν.v 3 = if p = 3 then 1 else 0)
+    (choose : ∀ {x : K}, x ≠ 0 → ∃ l, valid x l) (integral : ∀ {x l : K}, valid x l → ν.Deep x 0 → A.lb x l ∈ A.I)
+    (rat : ∀ {x : K}, RatElt x → ν.Deep x 0 → A.lift x ∈ A.I)
+    (four :
+      ∀ {x l : K} {d : ℝ},
+        valid x l → ν.Deep l d → d ≤ 0 → (∃ z, valid (4 * x) z ∧ ν.Deep z d) ∧ ∃ z, valid (4 / x) z ∧ ν.Deep z d)
+    (compatible :
+      ∀ {q h k f g lh lk lf lg : K},
+        RatElt q →
+          q ≠ 0 →
+            valid h lh →
+              valid k lk →
+                valid f lf →
+                  valid g lg →
+                    q * h * k ^ 3 = f * g ^ 3 →
+                      ∃ lq,
+                        ν.Deep lq (if ν.v q = 0 then 0 else -1) ∧
+                          A.lb q lq * A.lb h lh * A.lb k lk ^ 3 = A.lb f lf * A.lb g lg ^ 3) :
+    Rules p ν J
+structure Twelve.Paper.Tests {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} (R : Rules p ν J) (f : Form)
+  (x : K) (cap : ℝ) : Prop
+number of parameters: 10
+fields:
+  Twelve.Paper.Tests.unramified : p ≠ 3 → ν.Holds x 0 → ν.Holds (f.slope x) 0 → 0 ≤ cap
+  Twelve.Paper.Tests.integral : ∀ (j : Bool),
+      p ≠ 3 →
+        ν.Holds (signed j x) 0 → ν.Holds (signed j x - 1) 0 → (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l 0) → 0 ≤ cap
+  Twelve.Paper.Tests.signedUnit : ∀ (j : Bool) (c d w I : ℝ),
+      p ≠ 3 →
+        ν.Holds (signed j x) 0 →
+          ν.Holds (signed j x - 1) c →
+            (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l (d - c)) →
+              0 < c → d ≤ c → 0 < w → WeightedIntegral (envelope c d w) 1 4 I → I - flagPrice j * w ≤ 3 / 2 * cap
+  Twelve.Paper.Tests.short : ∀ (m w I : ℝ),
+      p = 3 →
+        ν.Holds x 0 →
+          ν.Holds (f.slope x) 0 →
+            ν.Holds (x - 1) m →
+              3 ≤ m →
+                0 < w → WeightedIntegral (envelope (m - 3 / 2) (m - 5 / 2) w) 1 4 I → I - S₀ * w ≤ 3 / 2 * (cap - 1 / 2)
+  Twelve.Paper.Tests.nonunit : p = 3 → x ≠ 0 → 0 < ν.v x → Nonempty (FarChart R x cap)
+constructor:
+  Twelve.Paper.Tests.mk {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} {R : Rules p ν J} {f : Form}
+    {x : K} {cap : ℝ} (unramified : p ≠ 3 → ν.Holds x 0 → ν.Holds (f.slope x) 0 → 0 ≤ cap)
+    (integral :
+      ∀ (j : Bool),
+        p ≠ 3 →
+          ν.Holds (signed j x) 0 →
+            ν.Holds (signed j x - 1) 0 → (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l 0) → 0 ≤ cap)
+    (signedUnit :
+      ∀ (j : Bool) (c d w I : ℝ),
+        p ≠ 3 →
+          ν.Holds (signed j x) 0 →
+            ν.Holds (signed j x - 1) c →
+              (∃ l, R.valid (signed j x - 1) l ∧ ν.Deep l (d - c)) →
+                0 < c → d ≤ c → 0 < w → WeightedIntegral (envelope c d w) 1 4 I → I - flagPrice j * w ≤ 3 / 2 * cap)
+    (short :
+      ∀ (m w I : ℝ),
+        p = 3 →
+          ν.Holds x 0 →
+            ν.Holds (f.slope x) 0 →
+              ν.Holds (x - 1) m →
+                3 ≤ m →
+                  0 < w →
+                    WeightedIntegral (envelope (m - 3 / 2) (m - 5 / 2) w) 1 4 I → I - S₀ * w ≤ 3 / 2 * (cap - 1 / 2))
+    (nonunit : p = 3 → x ≠ 0 → 0 < ν.v x → Nonempty (FarChart R x cap)) : Tests R f x cap
+structure Twelve.Paper.FarChart {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} (R : Rules p ν J) (x : K)
+  (cap : ℝ) : Type
+number of parameters: 9
+fields:
+  Twelve.Paper.FarChart.U : K
+  Twelve.Paper.FarChart.zeta : K
+  Twelve.Paper.FarChart.s : K
+  Twelve.Paper.FarChart.dU : K
+  Twelve.Paper.FarChart.dz : K
+  Twelve.Paper.FarChart.ds : K
+  Twelve.Paper.FarChart.hu : self.U ^ 3 = x
+  Twelve.Paper.FarChart.hz : self.zeta ^ 2 + self.zeta + 1 = 0
+  Twelve.Paper.FarChart.hs : self.s * (1 - self.U) = self.zeta - self.zeta ^ 2 * self.U
+  Twelve.Paper.FarChart.iu : R.A.bracket self.U self.dU ∈ R.A.I
+  Twelve.Paper.FarChart.iz : R.A.bracket self.zeta self.dz ∈ R.A.I
+  Twelve.Paper.FarChart.isInt : R.A.bracket self.s self.ds ∈ R.A.I
+  Twelve.Paper.FarChart.pair : ∀ (l : ℝ),
+      0 ≤ l → ν.Deep self.ds (-l) → 1 / 4 * min 0 ((2 - 4 * l) / 3) - 5 / 12 * l ≤ 3 / 2 * cap
+constructor:
+  Twelve.Paper.FarChart.mk {p : ℕ} {K J : Type} [Field K] [CommRing J] {ν : LocalOrder K} {R : Rules p ν J} {x : K}
+    {cap : ℝ} (U zeta s dU dz ds : K) (hu : U ^ 3 = x) (hz : zeta ^ 2 + zeta + 1 = 0)
+    (hs : s * (1 - U) = zeta - zeta ^ 2 * U) (iu : R.A.bracket U dU ∈ R.A.I) (iz : R.A.bracket zeta dz ∈ R.A.I)
+    (isInt : R.A.bracket s ds ∈ R.A.I)
+    (pair : ∀ (l : ℝ), 0 ≤ l → ν.Deep ds (-l) → 1 / 4 * min 0 ((2 - 4 * l) / 3) - 5 / 12 * l ≤ 3 / 2 * cap) :
+    FarChart R x cap
+structure Twelve.Paper.Place (p : ℕ) (f : Form) : Type 1
+number of parameters: 2
+fields:
+  Twelve.Paper.Place.F : Type
+  Twelve.Paper.Place.D : Type
+  Twelve.Paper.Place.fieldF : Field self.F
+  Twelve.Paper.Place.charF : CharZero self.F
+  Twelve.Paper.Place.ringD : CommRing self.D
+  Twelve.Paper.Place.ord : LocalOrder self.F
+  Twelve.Paper.Place.coeff : Coefficients p self.ord self.D
+  Twelve.Paper.Place.roots : Fin 4 → self.F
+  Twelve.Paper.Place.inj : Function.Injective self.roots
+  Twelve.Paper.Place.vanishes : ∀ (i : Fin 4), f.eval (self.roots i) = 0
+  Twelve.Paper.Place.sum : ∑ i, self.roots i = -↑f.a
+  Twelve.Paper.Place.reindex : Equiv.Perm Marks
+  Twelve.Paper.Place.cap : Marks → ℝ
+  Twelve.Paper.Place.tests : ∀ (i : Marks), Tests self.coeff.rules f (self.roots (self.reindex i).1) (self.cap i)
+constructor:
+  Twelve.Paper.Place.mk {p : ℕ} {f : Form} (F D : Type) [fieldF : Field F] [charF : CharZero F] [ringD : CommRing D]
+    (ord : LocalOrder F) (coeff : Coefficients p ord D) (roots : Fin 4 → F) (inj : Function.Injective roots)
+    (vanishes : ∀ (i : Fin 4), f.eval (roots i) = 0) (sum : ∑ i, roots i = -↑f.a) (reindex : Equiv.Perm Marks)
+    (cap : Marks → ℝ) (tests : ∀ (i : Marks), Tests coeff.rules f (roots (reindex i).1) (cap i)) : Place p f
+def Twelve.Paper.QuarticComparison : Prop :=
+∀ (f : Form) (u : Fin 4 → ℂ),
+  (Function.Injective fun i => u i ^ 3) →
+    (∀ (i : Fin 4), f.eval (u i ^ 3) = 0) →
+      (∀ (i : Fin 4), u i ≠ 0) →
+        Cover.AllNonreal u →
+          ∀ (s : Finset ℕ) (b : ℕ → ℝ),
+            (∀ p ∈ s, Nat.Prime p) →
+              (∀ (p : ℕ), Nat.Prime p → Pass f p (if p ∈ s then b p else 0)) →
+                ∑ p ∈ s, b p * Real.log ↑p ≤ archMean u + phiX
+Twelve.Paper.scores_odd {K J : Type} [Field K] [CharZero K] [CommRing J] {ν : LocalOrder K} {p : ℕ} (R : Rules p ν J)
+  (f : Form) (j : Bool) (p2 : p ≠ 2) (p3 : p ≠ 3) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hm : 3 ≤ a.factorization p)
+  (hs : (↑a - ↑b) ^ 2 = 1) {x : Fin 4 → K} (hf : ∀ (i : Fin 4), Cover.Fibre (↑a) (↑b) (signed j (x i)))
+  (sum : ∑ i, signed j (x i) = (↑a - ↑b) * (8 * (↑a + ↑b))) (inj : Function.Injective fun i => signed j (x i)) :
+  ∃ k, ∀ (i : Fin 4), Earn R f (x i) (ordinarySlot j (a.factorization p) (decide (i = k)))
+Twelve.Paper.scores_two {K J : Type} [Field K] [CharZero K] [CommRing J] {ν : LocalOrder K} (R : Rules 2 ν J) (f : Form)
+  (j : Bool) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hm : 3 ≤ a.factorization 2) (ob : ¬2 ∣ b) (hs : (↑a - ↑b) ^ 2 = 1)
+  {x : Fin 4 → K} (hf : ∀ (i : Fin 4), Cover.Fibre (↑a) (↑b) (signed j (x i)))
+  (inj : Function.Injective fun i => signed j (x i)) :
+  ∃ k, ∀ (i : Fin 4), Earn R f (x i) (evenSlot j (a.factorization 2) (decide (i = k)))
+Twelve.Paper.scores_three {K J : Type} [Field K] [CharZero K] [CommRing J] {ν : LocalOrder K} (R : Rules 3 ν J)
+  {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (fa : CubeFull a) (ob : ¬3 ∣ b) (pair : a + 1 = b ∨ b + 1 = a) {x : Fin 4 → K}
+  (hf : ∀ (i : Fin 4), Cover.Fibre (↑a) (↑b) (x i)) (sum : ∑ i, x i = (↑a - ↑b) * (8 * (↑a + ↑b)))
+  (inj : Function.Injective x) :
+  ∃ j, ∀ (i : Fin 4), Earn R (form a b) (x i) (threeSlot (a.factorization 3) (decide (i = j)))
+Twelve.Paper.all_tests {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (fa : CubeFull a) (fb : CubeFull b) (ob : ¬3 ∣ b)
+  (pair : a + 1 = b ∨ b + 1 = a) (p : ℕ) (hp : Nat.Prime p) :
+  Pass (form a b) p (if p ∈ support a b then test p a b else 0)
+Twelve.Paper.quartic_of_pointwise (P : PointwiseInput) : QuarticComparison
+Twelve.Paper.large (H : QuarticComparison) {n : ℕ} (hn : 0 < n) (hl : 2 ^ 54 ≤ n + 1) (fn : CubeFull n)
+  (fn' : CubeFull (n + 1)) : False
+Twelve.Paper.reduction_pointwise (P : PointwiseInput) (cert : finiteCert (2 ^ 54) = true) : Target
+Twelve.Paper.prime_exponent (P : PointwiseInput) : Target
+Twelve.Paper.no_pair (P : PointwiseInput) : ¬∃ n, 0 < n ∧ CubeFull n ∧ CubeFull (n + 1)
+'Twelve.Paper.all_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Twelve.Paper.quartic_of_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Twelve.Paper.reduction_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Twelve.no_pair_le_pow18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Twelve.finiteCheck_native' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Twelve.Paper.prime_exponent' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Twelve.Paper.no_pair' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
