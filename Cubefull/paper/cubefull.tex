@@ -5,7 +5,8 @@
 \usepackage{xcolor}
 \definecolor{link}{HTML}{105660}
 \usepackage[unicode,colorlinks,allcolors=link,breaklinks=true,
-pdftitle={A conditional exclusion of consecutive cubefull integers},
+pdftitle={No Two Consecutive Positive Integers Are 3-Full},
+pdfauthor={Yinuo Xiang},
 pdfsubject={A degree-twelve cover and a spectral height comparison}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -34,15 +35,20 @@ pdfsubject={A degree-twelve cover and a spectral height comparison}]{hyperref}
 \setlength{\emergencystretch}{2em}
 \allowdisplaybreaks[2]
 \begin{document}
-\title[Consecutive cubefull integers]{A conditional exclusion of\\ consecutive cubefull integers}
-\author{Anonymous manuscript for review}
+\title[No two consecutive positive integers are 3-full]{No Two Consecutive Positive Integers\\ Are 3-Full}
+\author{Yinuo Xiang}
+\thanks{Preprint for independent review. Under Yinuo Xiang's direction, OpenAI's
+ChatGPT and Codex developed most of the mathematical argument, wrote
+the project code and drafted the manuscript. See page~\pageref{sec:contributions}
+for details.}
 \date{}
 \subjclass[2020]{Primary 11D41, Secondary 11G50, 11Y50}
 \keywords{Cubefull integers, consecutive integers, spectral height, computer-assisted proof}
 \begin{abstract}
-We consider positive integers all of whose nonzero prime orders are at least three.
-Assuming the absolute spectral height inequality and local estimates specified below,
-we show that no two such integers are consecutive. A degree-twelve rational map
+No two consecutive positive integers are $3$-full. Equivalently, for each
+$n\ge1$ some prime occurs in $n(n+1)$ to order one or two. The proof uses
+the spectral height inequality and local estimates from two OpenAI preprints.
+A degree-twelve rational map
 produces simple and triple branches over each of zero and infinity.
 The simple branches yield a combined coefficient of $1/10$, while the mean
 archimedean height has coefficient $1/12$. An explicit calculation at $2$ and $3$
@@ -63,15 +69,16 @@ existence question for $k=3$, recorded as the weaker variant of Erd\H os
 Problem~366 in \cite{FC}. The mixed problem, in which only $p^2\mid n$ is
 required at each $p\mid n$, is outside the scope of this paper.
 
+Throughout this paper we take as given the spectral height inequality
+of \cite[Theorem 3.3, (3.8)]{S} and the first-order and local comparison
+results of \cite{B} specified in Section~\ref{sec:input}.
+
 \begin{theorem}\label{thm:main}
-Assume the spectral height inequality of \cite[Theorem 3.3, (3.8)]{S}
-and the first-order and local comparison results specified in
-Section~\ref{sec:input} from \cite{B}. For every positive integer $n$ there
-exists a prime $p$ such that
+No two consecutive positive integers are $3$-full.
+Equivalently, for every positive integer $n$ there exists a prime $p$ such that
 \[
                  v_p(n(n+1))\in\{1,2\}.
 \]
-Equivalently, there is no pair of consecutive positive cubefull integers.
 \end{theorem}
 
 The equivalence follows from $\gcd(n,n+1)=1$. For comparison, the usual
@@ -216,7 +223,8 @@ At $3$ we also use
 \end{equation}
 
 \begin{proposition}[Pointwise estimate]\label{prop:point}
-Assume the inputs of Theorem~\ref{thm:main}. For a fixed nonrational point
+Using \cite[Theorem 3.3]{S} and the local results of \cite{B}, we obtain
+the following estimate. For a fixed nonrational point
 $P_U$ take a finitely supported family of lower bounds $g_v$. In an integral
 chart with $v(s)\ge c$ and $v(\partial s)\ge d$, one may take
 $g_v=\gain(S,c,d,w)$ for one of the displayed flags of height $S$.
@@ -719,11 +727,73 @@ distribution includes the declaration types and the corresponding
 axiom reports. A declaration's parameters must be read separately from
 its axiom report.
 
-\section*{Disclosure}
-The derivation, manuscript, code and checks were developed with assistance
-from OpenAI language models. The two cited preprints are external
-mathematical inputs. The manuscript and its conditional formalization
-are supplied for independent review.
+\clearpage
+\section*{Author contributions and use of generative AI}\label{sec:contributions}
+
+\noindent\textbf{Research direction.}
+Yinuo Xiang selected the question of two consecutive cubefull integers
+from the variants of Erd\H os Problem~366. Xiang set the goal of excluding
+all positive solutions, asked whether the methods of the cited OpenAI
+preprints could be adapted to this question, and requested explicit
+hypotheses, checks for gaps and a Lean formalization.
+
+\medskip
+\noindent\textbf{Work generated or performed by AI.}
+Under Xiang's direction, OpenAI's ChatGPT and Codex developed most of
+the mathematical argument in this preprint. The table identifies their
+role in each part of the project.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}p{.225\linewidth}@{\hspace{.033\linewidth}}p{.732\linewidth}@{}}
+\toprule
+Task & Work by ChatGPT and Codex\\
+\midrule
+Mathematical proof &
+Developed the proposed application of the degree-twelve cover, the
+local calculations including those at $2$ and $3$, the height comparison
+and the cutoff $2^{54}$. Drafted the argument in Appendix~B connecting
+the cited results to the formal hypothesis.\\[5pt]
+Lean formalization &
+Wrote and revised the project-specific Lean~4 definitions and proofs,
+including the local calculations, the reduction from \id{PointwiseInput}
+and the finite certificate.\\[5pt]
+Computational checks &
+Wrote \id{check.py} to check algebraic identities and enclose constants,
+and \id{finite.cpp} to enumerate the cubefull integers by two methods.\\[5pt]
+Execution and audit &
+Ran the programs and the Lean builds, compared the two lists and
+inspected the theorem types and axiom reports. The build log and axiom reports
+are included in the project.\\[5pt]
+Writing and layout &
+Drafted all six sections and both appendices of the English manuscript,
+prepared the Chinese review guide and typeset both documents in \LaTeX.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Scope of AI use.}
+ChatGPT and Codex performed substantive work in all five categories
+above (5/5). This count describes task coverage only. The project record
+does not support a percentage split of time, originality or intellectual
+credit between the author and the AI tools.
+
+\medskip
+\noindent\textbf{Sources and responsibility.}
+The spectral inequality and the local results attributed to \cite{S,B}
+are external inputs. The Lean proof assumes \id{PointwiseInput}.
+The full finite computation uses \id{native\_decide} and relies on
+the Lean compiler. Independent human verification of the proposed
+argument, especially Section~3 and Appendix~B, remains outstanding.
+The named author is responsible for the manuscript and its attribution.
+
+\medskip
+\noindent\textbf{Version history.}
+This version revises the title and presentation, adds a byline and
+expands the AI disclosure in the
+\href{https://github.com/xiangyinuo4-droid/consecutive-3-full/tree/d369f0eefff6d4eb76ceafa69bf0dab6a6c80fe5/Cubefull}{earlier anonymous draft
+(commit \id{d369f0eeff})}. The derivations and accompanying code are unchanged.
 
 \begin{thebibliography}{99}
 \bibitem[B]{B} OpenAI,

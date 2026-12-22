@@ -1,10 +1,12 @@
 # 连续两个 3-full 正整数与 Erdős 第 366 题
 
-## 双 3-full 变体的条件性排除 · 供独立审阅
+## No Two Consecutive Positive Integers Are 3-Full
 
-**若英文稿第 3 节列出的谱高度不等式与局部估计成立，则对每个正整数 $n$，存在素数 $p$ 使 $v_p(n(n+1))\in\{1,2\}$。** 因相邻整数互素，这等价于不存在连续两个 3-full 正整数。一个正整数为 3-full，指它的每个素因子都至少出现三次。1 也满足此定义。
+**Yinuo Xiang · 预印本**　[原匿名稿](https://github.com/xiangyinuo4-droid/consecutive-3-full/tree/d369f0eefff6d4eb76ceafa69bf0dab6a6c80fe5/Cubefull)
 
-[A conditional exclusion of consecutive cubefull integers](Cubefull/paper/cubefull.pdf) · [中文审阅说明](Cubefull/paper/guide-zh.pdf) · [LaTeX](Cubefull/paper/cubefull.tex) · [Lean 代码](Cubefull/lean) · [独立复算](Cubefull/checks) · [审计记录](Cubefull/lean/audit.txt)
+**不存在连续两个均为 3-full 的正整数。** 预印本采用英文稿第 3 节所引两篇 OpenAI 预印本的谱高度不等式与局部估计，推导出对每个正整数 $n$，存在素数 $p$ 使 $v_p(n(n+1))\in\{1,2\}$。因相邻整数互素，这等价于不存在连续两个 3-full 正整数。一个正整数为 3-full，指它的每个素因子都至少出现三次。1 也满足此定义。
+
+[英文论文 PDF](Cubefull/paper/cubefull.pdf) · [中文审阅说明](Cubefull/paper/guide-zh.pdf) · [LaTeX](Cubefull/paper/cubefull.tex) · [Lean 代码](Cubefull/lean) · [独立复算](Cubefull/checks) · [审计记录](Cubefull/lean/audit.txt)
 
 [下载完整审阅包](https://github.com/xiangyinuo4-droid/consecutive-3-full/raw/refs/heads/main/Cubefull-review.zip) · [下载独立 Lean 工程](https://github.com/xiangyinuo4-droid/consecutive-3-full/raw/refs/heads/main/Cubefull-Lean.zip) · [复现步骤和文献版本](Cubefull/README.md) · [Left to Solve 变体题面](https://lefttosolve.com/p/Erdos366.erdos_366.variants.weaker)
 
@@ -12,7 +14,9 @@
 
 **形式化范围**　[主定理](Cubefull/lean/Twelve/WithNative.lean) `Twelve.Paper.no_pair` 有显式前提 [`PointwiseInput`](Cubefull/lean/Twelve/Average.lean)。附录 B 说明如何从两份预印本推导此前提，这一步尚未在 Lean 中证明。有限计算使用 `native_decide`，需要信任 Lean 编译器。请一并审阅定理类型和公理列表。
 
-The manuscript gives a conditional exclusion for the two-cubefull variant of Erdős 366. The Lean project verifies the implication from an explicit pointwise comparison hypothesis. The mixed 2-full / 3-full problem remains outside the scope of this result.
+**贡献披露**　Yinuo Xiang 选定研究问题并指导研究。OpenAI 的 ChatGPT 和 Codex 完成了本文大部分数学推导、项目代码、计算与稿件起草。英文稿首页及文末列出具体分工。预印本仍待独立审阅，尤其是外部结果与 Lean 前提的衔接。
+
+This preprint addresses the two-cubefull variant of Erdős 366 using two cited spectral and local results. Under Yinuo Xiang’s direction, ChatGPT and Codex developed most of the mathematical argument, wrote the code and drafted the manuscript. The Lean project verifies the implication from an explicit pointwise comparison hypothesis. The mixed 2-full / 3-full problem remains outside the scope of this result.
 
 ## 早期工作 · Erdős 364、366 与双 3-full 的条件性有限性
 

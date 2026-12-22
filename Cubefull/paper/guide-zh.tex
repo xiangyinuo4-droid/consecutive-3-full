@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=22mm,headheight=16pt,footskip=11mm]{geometry}
 \usepackage{amsmath,amssymb,fontspec,booktabs,xcolor,fancyhdr}
-\usepackage[unicode,pdftitle={连续双 3-full 问题审阅说明},hidelinks]{hyperref}
+\usepackage[unicode,pdfauthor={Yinuo Xiang},pdftitle={连续双 3-full 问题审阅说明},hidelinks]{hyperref}
 \setmainfont{Noto Serif CJK SC}
 \setsansfont{Noto Sans CJK SC}
 \XeTeXlinebreaklocale "zh"
@@ -10,10 +10,10 @@
 \renewcommand{\baselinestretch}{1.12}
 \definecolor{ink}{HTML}{133955}\definecolor{accent}{HTML}{006F6A}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\sffamily\small\color{ink}审阅说明 \quad / \quad 十二次覆盖}
-\fancyhead[R]{\sffamily\small\color{accent}论文与 Lean 4 复核}
+\fancyhead[L]{\sffamily\small\color{ink}Yinuo Xiang \quad / \quad 连续双 3-full}
+\fancyhead[R]{\sffamily\small\color{accent}论文审阅说明与贡献声明}
 \fancyfoot[L]{\sffamily\small\color{ink}以所引预印本为前提的证明稿 \quad · \quad 供独立复核}
-\fancyfoot[R]{\sffamily\thepage\ / 2}
+\fancyfoot[R]{\sffamily\thepage\ / 3}
 \newcommand{\head}[1]{\par{\Large\sffamily\bfseries\color{ink}#1}\par}
 \newcommand{\subh}[1]{\par{\sffamily\bfseries\color{accent}#1}\par}
 \newcommand{\Q}{\mathbb Q}
@@ -23,16 +23,16 @@
 \newcommand{\refS}{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{\textcolor{accent}{[S]}}}
 \newcommand{\refB}{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026/paper.pdf}{\textcolor{accent}{[B]}}}
 \begin{document}
-\head{连续两个正整数能否同时为 3-full？}
+\head{不存在连续两个均为 3-full 的正整数}
 \subh{问题与结论}
 称正整数 $m$ 为 $3$-full，如果每个整除 $m$ 的素数 $p$ 都满足 $p^3\mid m$。例如 $72=2^3\cdot3^2$ 不满足，$216=2^3\cdot3^3$ 满足。按空条件，$1$ 也满足。
 
-\textbf{条件性定理。} 采用英文稿第 3 节列出的两份预印本结果，可推出
+\textbf{主定理。} 采用英文稿第 3 节列出的两份预印本结果，可推出
 \[
   \boxed{\forall n\ge1,\quad\exists\,p\ {\rm prime},\quad
   v_p\big(n(n+1)\big)\in\{1,2\}.}
 \]
-这里 $v_p$ 是素因子 $p$ 的指数。因相邻两数互素，该结论等价于不存在连续两个 $3$-full 正整数。这对应 埃尔德什 第 366 题的弱变体。原题只要求 $n$ 为 $2$-full、$n+1$ 为 $3$-full，仍在本稿范围之外。
+这里 $v_p$ 是素因子 $p$ 的指数。因相邻两数互素，该结论等价于不存在连续两个 $3$-full 正整数。这对应埃尔德什第 366 题的弱变体。原题只要求 $n$ 为 $2$-full、$n+1$ 为 $3$-full，仍在本稿范围之外。
 
 \subh{固定差为一如何进入证明}
 令 $M=n+1$，将两项排序成 $a,b$ 并使 $3\nmid b$。取 $\sigma=a-b=\pm1$。考虑
@@ -94,5 +94,39 @@
 在工程目录运行 \texttt{bash verify.sh} 会重新编译并打印定理类型和公理依赖。审阅时需同时读两者。打印公理列表不会显示作为函数参数传入的数学前提。工程中的 \texttt{audit.txt} 保存完整输出。
 
 \subh{文献与适用范围}
-\refS\ 与 \refB\ 链接到英文稿所用的两个固定版本。本稿采用其定理作为外部结果，未声称独立验证预印本全文。署名、优先权与期刊格式留待投稿前确认。
+\refS\ 与 \refB\ 链接到英文稿所用的两个固定版本。本稿采用其定理作为外部结果，未声称独立验证预印本全文。署名作者与 AI 的具体分工见第 3 页。
+\newpage
+\head{作者贡献与生成式 AI 使用声明}
+{\sffamily\bfseries Yinuo Xiang}\quad 署名作者\par
+{\sffamily\color{ink}No Two Consecutive Positive Integers Are 3-Full}
+
+\subh{研究选题与方向}
+Yinuo Xiang 选择研究埃尔德什第 366 题的双 3-full 变体，把目标从证明充分大时不存在解推进到排除全部正整数解。作者提出考察两份 OpenAI 预印本中的方法能否用于这个变体，并要求明确区分外部前提和推导结论、查找证明缺口、进行 Lean 形式化。
+
+\subh{ChatGPT 和 Codex 完成的工作}
+在作者指导下，OpenAI 的 ChatGPT 和 Codex 完成了本文大部分数学推导，编写了配套程序并起草了论文。下表按任务列出具体工作。
+
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{.188\linewidth}@{\hspace{.038\linewidth}}p{.763\linewidth}@{}}
+\toprule
+任务 & AI 生成或执行的工作\\
+\midrule
+数学推导 & 给出十二次覆盖在本题中的用法，推导各素数处的局部估计，单独处理 $2$ 和 $3$，合并高度估计得到 $2^{54}$ 的界。撰写附录 B 中从外部文献到形式化前提的推导。\\[5pt]
+Lean 形式化 & 编写和修订本工程的定义与证明，包括局部计算、从 \texttt{PointwiseInput} 到主定理的推导和有限验证证书。\\[5pt]
+计算程序 & 编写 \texttt{check.py} 检查多项式恒等式和常数界，编写 \texttt{finite.cpp} 用两种方法生成区间内的 3-full 数。\\[5pt]
+执行与核查 & 运行 Lean 构建和复算程序，比对两份整数列表，检查主定理类型与公理依赖。实际计算由相应编译器和程序执行。\\[5pt]
+写作与排版 & 起草英文论文全部六节正文和两个附录、中文审阅说明，并完成两份文档的 \LaTeX{} 排版。\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\subh{如何理解任务比例}
+上述五类技术工作均有 AI 实质生成或执行，覆盖 5/5。此比例仅按表中的技术任务类别统计。现有记录无法可靠量化作者和 AI 各自投入的工时、原创性或学术贡献比例。
+
+\subh{外部来源与审阅责任}
+谱高度不等式和所引用的局部结果来自 \refS\ 和 \refB。Lean 主定理保留 \texttt{PointwiseInput}，完整有限计算依赖 \texttt{native\_decide} 和 Lean 编译器。拟议论证仍待人工独立核查，尤其是第 3 节及附录 B。署名作者对稿件内容和贡献归属负责。
+
+\subh{版本记录}
+本版修订标题和结论表述，补充署名与 AI 贡献声明。推导和程序沿用\href{https://github.com/xiangyinuo4-droid/consecutive-3-full/tree/d369f0eefff6d4eb76ceafa69bf0dab6a6c80fe5/Cubefull}{\textcolor{accent}{原匿名审阅版（提交 d369f0eeff）}}。
 \end{document}
